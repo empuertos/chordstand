@@ -1050,6 +1050,58 @@
       margin-bottom: 6px;
     }
 
+    .editor-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .editor-toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .editor-toolbar-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .quick-chord-btn {
+      padding: 4px 9px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .quick-chord-btn:hover {
+      background: var(--accent);
+      color: #111418;
+    }
+
+    .quick-sec-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
     .strings-table {
       width: 100%;
       border-collapse: collapse;
@@ -1578,6 +1630,20 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <label for="fBody">Lyrics &amp; Chords</label>
             <button type="button" id="convertTwoLineBtn" style="padding:3px 9px;font-size:11px;" title="Convert pasted two-line chord sheets into [G]ChordPro format">Convert 2-Line Chords → [G]</button>
+          </div>
+          <div class="editor-toolbar" id="editorToolbar">
+            <div class="editor-toolbar-row">
+              <span class="editor-toolbar-label">Tap chord:</span>
+              <div id="quickChordsRow" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+            </div>
+            <div class="editor-toolbar-row">
+              <span class="editor-toolbar-label">Section:</span>
+              <button type="button" class="quick-sec-btn" data-insert-sec="{Intro}">Intro</button>
+              <button type="button" class="quick-sec-btn" data-insert-sec="{Verse 1}">Verse 1</button>
+              <button type="button" class="quick-sec-btn" data-insert-sec="{Chorus}">Chorus</button>
+              <button type="button" class="quick-sec-btn" data-insert-sec="{Bridge}">Bridge</button>
+              <button type="button" class="quick-sec-btn" data-insert-sec="{Outro}">Outro</button>
+            </div>
           </div>
           <textarea id="fBody" placeholder="{Verse 1}&#10;[G]Write your lyrics [C]with chords in [D]brackets&#10;[Em]Like this [C]for hands-free [G]auto-scroll"></textarea>
         </div>
@@ -3433,6 +3499,9 @@
           document.getElementById('fScrollSpeed').value = 28;
           document.getElementById('fBody').value = '';
         }
+        if (typeof renderQuickChordsForKey === 'function' && fKeyEl) {
+          renderQuickChordsForKey(fKeyEl.value);
+        }
         songModalBackdrop.classList.add('open');
       }
 
@@ -4074,6 +4143,64 @@
         return out.join('\n');
       }
 
+      // Pro Quick-Insert Chord & Section Toolbar (adapts to selected Original Key!)
+      var quickChordsRow = document.getElementById('quickChordsRow');
+      var fKeyEl = document.getElementById('fKey');
+      var fBodyEl = document.getElementById('fBody');
+
+      function insertAtCursor(ta, text) {
+        var start = ta.selectionStart || 0;
+        var end = ta.selectionEnd || 0;
+        var val = ta.value;
+        ta.value = val.slice(0, start) + text + val.slice(end);
+        var nextPos = start + text.length;
+        ta.focus();
+        try { ta.setSelectionRange(nextPos, nextPos); } catch (e) {}
+      }
+
+      function renderQuickChordsForKey(keyName) {
+        if (!quickChordsRow) return;
+        var isMin = keyName.endsWith('m') && keyName !== 'm';
+        var root = isMin ? keyName.slice(0, -1) : keyName;
+        var idx = noteNameToIndex(root);
+        if (idx === -1) idx = 7; // G default
+        var preferFlat = root.indexOf('b') !== -1 || (!isMin && (root === 'F' || root === 'Bb' || root === 'Eb' || root === 'Ab' || root === 'Db'));
+        var noteAt = function (semi) {
+          var ni = (idx + semi + 12) % 12;
+          return preferFlat ? NOTES_FLAT[ni] : NOTES_SHARP[ni];
+        };
+        var list = isMin
+          ? [noteAt(0) + 'm', noteAt(3), noteAt(5) + 'm', noteAt(7) + 'm', noteAt(7) + '7', noteAt(8), noteAt(10)]
+          : [noteAt(0), noteAt(2) + 'm', noteAt(4) + 'm', noteAt(5), noteAt(7), noteAt(7) + '7', noteAt(9) + 'm'];
+
+        quickChordsRow.innerHTML = list.map(function (c) {
+          return '<button type="button" class="quick-chord-btn" data-insert-chord="[' + escapeHtml(c) + ']">' + escapeHtml(c) + '</button>';
+        }).join('');
+      }
+
+      if (fKeyEl) {
+        fKeyEl.addEventListener('change', function () {
+          renderQuickChordsForKey(fKeyEl.value);
+        });
+      }
+
+      document.getElementById('editorToolbar').addEventListener('click', function (e) {
+        var chBtn = e.target.closest('[data-insert-chord]');
+        if (chBtn && fBodyEl) {
+          insertAtCursor(fBodyEl, chBtn.dataset.insertChord);
+          return;
+        }
+        var secBtn = e.target.closest('[data-insert-sec]');
+        if (secBtn && fBodyEl) {
+          var prefix = (fBodyEl.value && fBodyEl.selectionStart > 0 && fBodyEl.value.charAt(fBodyEl.selectionStart - 1) !== '\n') ? '\n' : '';
+          insertAtCursor(fBodyEl, prefix + secBtn.dataset.insertSec + '\n');
+        }
+      });
+
+      document.getElementById('openAddBtn').addEventListener('click', function () {
+        if (fKeyEl) renderQuickChordsForKey(fKeyEl.value);
+      });
+
       document.getElementById('convertTwoLineBtn').addEventListener('click', function () {
         var ta = document.getElementById('fBody');
         var raw = ta.value;
@@ -4558,4 +4685,4 @@
     })();
   </script>
 </body>
-</html
+</html>
