@@ -1050,6 +1050,73 @@
       margin-bottom: 6px;
     }
 
+    .strings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .strings-table th, .strings-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .strings-table th {
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .string-play-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .string-play-btn:hover {
+      background: var(--accent);
+      color: #111418;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+
+    .legend-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-sym {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
     .tuner-note {
       font-family: var(--font-mono);
       font-size: 46px;
@@ -1198,6 +1265,105 @@
       .speed-control input[type="range"] {
         width: 68px;
       }
+    }
+
+    /* ===== Pro Visual Polish Layer ===== */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    .topbar {
+      background: rgba(25, 30, 37, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    body.light .topbar {
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 1px 8px rgba(28, 25, 23, 0.06);
+    }
+
+    .player-bar {
+      background: rgba(25, 30, 37, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
+    }
+    body.light .player-bar {
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 -4px 16px rgba(28, 25, 23, 0.07);
+    }
+
+    .brand-icon {
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.28);
+    }
+
+    .song-item {
+      position: relative;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+    .song-item.selected::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .chords-strip {
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+    }
+    body.light .chords-strip {
+      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.05);
+    }
+
+    .diagram-card {
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .diagram-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .modal-backdrop {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .modal {
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    body.light .modal {
+      border-color: var(--border);
+      box-shadow: 0 20px 50px rgba(28, 25, 23, 0.18);
+    }
+
+    .mini-readout, .drill-timer, .tuner-note, #tunerFreq, .badge {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .section-heading {
+      border: 1px solid rgba(245, 158, 11, 0.28);
     }
   </style>
 </head>
@@ -1491,6 +1657,7 @@
         <button class="tab-btn active" data-tiptab="capo">Easy Capo</button>
         <button class="tab-btn" data-tiptab="strum">Strumming &amp; Form</button>
         <button class="tab-btn" data-tiptab="drill">1-Min Drill</button>
+        <button class="tab-btn" data-tiptab="strings">Strings</button>
         <button class="tab-btn" data-tiptab="tuner">Tuner</button>
       </div>
 
@@ -1555,6 +1722,88 @@
           <button id="drillResetBtn">Reset</button>
         </div>
       </div>
+      <!-- Tab: Professional Strings & Diagram Guide -->
+      <div class="modal-body" id="tiptab-strings" style="display:none;">
+        <div class="help-box">
+          Tap any string button to hear its reference pitch <strong>(when Speaker is unmuted)</strong>. In Silent Live Mode, audio stays muted safely.
+        </div>
+
+        <div class="tip-card">
+          <div class="tip-card-title">Guitar — Standard 6 Strings (Thickest → Thinnest)</div>
+          <svg width="100%" viewBox="0 0 360 98" style="display:block;margin:8px 0 4px;" aria-label="6 guitar strings thickness diagram">
+            <rect x="0" y="0" width="360" height="98" rx="8" fill="var(--bg)" stroke="var(--border)" stroke-width="1"/>
+            <line x1="68" y1="8" x2="68" y2="90" stroke="var(--text)" stroke-width="4"/>
+            <line x1="160" y1="8" x2="160" y2="90" stroke="var(--border)" stroke-width="1.5"/>
+            <line x1="252" y1="8" x2="252" y2="90" stroke="var(--border)" stroke-width="1.5"/>
+            <line x1="344" y1="8" x2="344" y2="90" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="114" y="96" font-size="9" fill="var(--text-muted)" text-anchor="middle">Fret 1</text>
+            <text x="206" y="96" font-size="9" fill="var(--text-muted)" text-anchor="middle">Fret 2</text>
+            <text x="298" y="96" font-size="9" fill="var(--text-muted)" text-anchor="middle">Fret 3</text>
+            <text x="12" y="21" font-size="10" font-weight="700" fill="var(--accent)" font-family="monospace">6 E2</text>
+            <line x1="68" y1="17" x2="344" y2="17" stroke="var(--text)" stroke-width="3.6" stroke-linecap="round"/>
+            <text x="12" y="34" font-size="10" font-weight="700" fill="var(--accent)" font-family="monospace">5 A2</text>
+            <line x1="68" y1="30" x2="344" y2="30" stroke="var(--text)" stroke-width="3.0" stroke-linecap="round"/>
+            <text x="12" y="47" font-size="10" font-weight="700" fill="var(--accent)" font-family="monospace">4 D3</text>
+            <line x1="68" y1="43" x2="344" y2="43" stroke="var(--text)" stroke-width="2.4" stroke-linecap="round"/>
+            <text x="12" y="60" font-size="10" font-weight="700" fill="var(--accent)" font-family="monospace">3 G3</text>
+            <line x1="68" y1="56" x2="344" y2="56" stroke="var(--text)" stroke-width="1.9" stroke-linecap="round"/>
+            <text x="12" y="73" font-size="10" font-weight="700" fill="var(--accent)" font-family="monospace">2 B3</text>
+            <line x1="68" y1="69" x2="344" y2="69" stroke="var(--text)" stroke-width="1.4" stroke-linecap="round"/>
+            <text x="12" y="86" font-size="10" font-weight="700" fill="var(--accent)" font-family="monospace">1 e4</text>
+            <line x1="68" y1="82" x2="344" y2="82" stroke="var(--text)" stroke-width="1.0" stroke-linecap="round"/>
+          </svg>
+          <table class="strings-table">
+            <thead>
+              <tr><th>#</th><th>Note</th><th>Pitch</th><th>Mnemonic</th><th>Tone</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>6 (Top)</td><td><strong>E2</strong></td><td>82.4 Hz</td><td><strong>E</strong>ddie</td><td><button type="button" class="string-play-btn" data-ref-midi="40" data-ref-label="E2 (82.4 Hz)">▶ E2</button></td></tr>
+              <tr><td>5</td><td><strong>A2</strong></td><td>110.0 Hz</td><td><strong>A</strong>te</td><td><button type="button" class="string-play-btn" data-ref-midi="45" data-ref-label="A2 (110.0 Hz)">▶ A2</button></td></tr>
+              <tr><td>4</td><td><strong>D3</strong></td><td>146.8 Hz</td><td><strong>D</strong>ynamite</td><td><button type="button" class="string-play-btn" data-ref-midi="50" data-ref-label="D3 (146.8 Hz)">▶ D3</button></td></tr>
+              <tr><td>3</td><td><strong>G3</strong></td><td>196.0 Hz</td><td><strong>G</strong>ood</td><td><button type="button" class="string-play-btn" data-ref-midi="55" data-ref-label="G3 (196.0 Hz)">▶ G3</button></td></tr>
+              <tr><td>2</td><td><strong>B3</strong></td><td>246.9 Hz</td><td><strong>B</strong>ye</td><td><button type="button" class="string-play-btn" data-ref-midi="59" data-ref-label="B3 (246.9 Hz)">▶ B3</button></td></tr>
+              <tr><td>1 (Low)</td><td><strong>e4</strong></td><td>329.6 Hz</td><td><strong>E</strong>ddie</td><td><button type="button" class="string-play-btn" data-ref-midi="64" data-ref-label="e4 (329.6 Hz)">▶ e4</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="field-row" style="grid-template-columns:1fr 1fr;">
+          <div class="tip-card">
+            <div class="tip-card-title">Ukulele (Standard High-G)</div>
+            <div class="tip-desc" style="margin-bottom:6px;">4 strings: <strong>G4 · C4 · E4 · A4</strong> (<em>re-entrant</em> — G string is pitched higher than C).</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" class="string-play-btn" data-ref-midi="67" data-ref-label="Uke G4 (392 Hz)">G4</button>
+              <button type="button" class="string-play-btn" data-ref-midi="60" data-ref-label="Uke C4 (261.6 Hz)">C4</button>
+              <button type="button" class="string-play-btn" data-ref-midi="64" data-ref-label="Uke E4 (329.6 Hz)">E4</button>
+              <button type="button" class="string-play-btn" data-ref-midi="69" data-ref-label="Uke A4 (440 Hz)">A4</button>
+            </div>
+          </div>
+          <div class="tip-card">
+            <div class="tip-card-title">Bass Guitar (Standard 4)</div>
+            <div class="tip-desc" style="margin-bottom:6px;">4 strings: <strong>E1 · A1 · D2 · G2</strong> (one octave below the 4 lowest guitar strings).</div>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <button type="button" class="string-play-btn" data-ref-midi="28" data-ref-label="Bass E1 (41.2 Hz)">E1</button>
+              <button type="button" class="string-play-btn" data-ref-midi="33" data-ref-label="Bass A1 (55 Hz)">A1</button>
+              <button type="button" class="string-play-btn" data-ref-midi="38" data-ref-label="Bass D2 (73.4 Hz)">D2</button>
+              <button type="button" class="string-play-btn" data-ref-midi="43" data-ref-label="Bass G2 (98 Hz)">G2</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <div class="tip-card-title">How to Read Chord Diagrams &amp; Finger Numbers</div>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="legend-sym">×</span><span><strong>Muted:</strong> Do not strum</span></div>
+            <div class="legend-item"><span class="legend-sym">○</span><span><strong>Open:</strong> Play with no finger</span></div>
+            <div class="legend-item"><span class="legend-sym">●</span><span><strong>Dot:</strong> Press just behind fret</span></div>
+            <div class="legend-item"><span class="legend-sym">1–4</span><span>Index · Middle · Ring · Pinky</span></div>
+          </div>
+          <div class="tip-desc" style="margin-top:8px;">
+            <strong>Care tip:</strong> Wipe strings with a dry cloth after playing to prevent rust, tune <em>up</em> to pitch (not down) for stability, and replace strings when tone sounds dull or hard to keep in tune.
+          </div>
+        </div>
+      </div>
+
       <!-- Tab: Mic Guitar Tuner -->
       <div class="modal-body" id="tiptab-tuner" style="display:none;">
         <div class="help-box">
@@ -3667,6 +3916,7 @@
         document.getElementById('tiptab-capo').style.display = tab === 'capo' ? 'flex' : 'none';
         document.getElementById('tiptab-strum').style.display = tab === 'strum' ? 'flex' : 'none';
         document.getElementById('tiptab-drill').style.display = tab === 'drill' ? 'flex' : 'none';
+        document.getElementById('tiptab-strings').style.display = tab === 'strings' ? 'flex' : 'none';
         document.getElementById('tiptab-tuner').style.display = tab === 'tuner' ? 'flex' : 'none';
         if (tab !== 'tuner') stopTuner();
       }
@@ -3947,6 +4197,44 @@
           });
       }
 
+      // Reference string tone player (respects Silent Live Mode!)
+      document.getElementById('tiptab-strings').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-ref-midi]');
+        if (!btn) return;
+        var label = btn.dataset.refLabel || 'String';
+        if (!soundEnabled) {
+          showToast(label + ' — unmute Speaker icon to hear pitch');
+          return;
+        }
+        var midi = Number(btn.dataset.refMidi);
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+        var freq = midiToHz(midi);
+        var osc = ctx.createOscillator();
+        var osc2 = ctx.createOscillator();
+        var filter = ctx.createBiquadFilter();
+        var g = ctx.createGain();
+        osc.type = midi < 36 ? 'sawtooth' : 'triangle';
+        osc2.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(midi < 36 ? 480 : 1800, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.32, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + 1.8);
+        osc.connect(filter);
+        osc2.connect(filter);
+        filter.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 1.85);
+        osc2.stop(now + 1.85);
+        showToast('Playing ' + label);
+      });
+
       document.getElementById('tunerStartBtn').addEventListener('click', startTuner);
       document.getElementById('tunerStopBtn').addEventListener('click', function () {
         stopTuner();
@@ -3971,7 +4259,7 @@
             },
             {
               title: '3. Offline Songs, Updates & Backup',
-              body: 'Everything is saved locally so it works with zero internet. Click <strong>+ Add / Update</strong> to add songs, use <strong>Convert 2-Line Chords → [G]</strong> for copied sheets, import/export a <code>.json</code> backup, or deploy on Vercel PWA for automatic <code>songs.json</code> sync when online.'
+              body: '• <strong>Add / Paste Flow:</strong> Click <strong>+ Add / Update → Song Editor</strong>, paste chords, tap <strong>Convert 2-Line Chords → [G]</strong> to auto-align, fill Title/Key/BPM, then tap <strong>Save Offline</strong>.<br/>• <strong>Not in library?</strong> The <strong>Search on Web ↗</strong> button opens a browser tab (zero scraping).<br/>• <strong>Automatic Cloud Sync:</strong> New songs sync automatically when online. Enter <code>ADMIN_KEY</code> in <strong>Import Pack</strong> only on the owner device to push/delete songs in the cloud database.<br/>• <strong>Copyright Safety:</strong> Only upload original songs, public-domain songs, or chord-only progressions to the public cloud database (no copyrighted lyrics).'
             },
             {
               title: '4. Live Stage & Live Streaming Setup',
@@ -4000,7 +4288,7 @@
             },
             {
               title: '3. Offline Songs, Update at Backup',
-              body: 'Naka-save lahat sa device kaya gumagana kahit walang internet. Pindutin ang <strong>+ Add / Update</strong> para magdagdag ng kanta, gamitin ang <strong>Convert 2-Line Chords → [G]</strong> sa mga na-copy online, mag-import/export ng <code>.json</code> backup, o i-host sa Vercel PWA para mag-auto-sync ng <code>songs.json</code> kapag may net.'
+              body: '• <strong>Add / Paste Flow:</strong> I-tap ang <strong>+ Add / Update → Song Editor</strong>, i-paste ang chords, pindutin ang <strong>Convert 2-Line Chords → [G]</strong> para kusa ma-align, lagyan ng Title/Key/BPM, tapos <strong>Save Offline</strong>.<br/>• <strong>Wala sa library?</strong> Gamitin ang <strong>Search on Web ↗</strong> button (new browser tab lang, walang auto-scrape).<br/>• <strong>Auto Cloud Sync:</strong> Kusang nag-a-update pag may net. Ilagay ang <code>ADMIN_KEY</code> sa <strong>Import Pack</strong> sa owner device lang para mag-save/delete sa cloud database.<br/>• <strong>Copyright Safety:</strong> Originals, public-domain, o chord-only progressions lang ang ilagay sa public cloud database (bawal ang copyrighted lyrics).'
             },
             {
               title: '4. Live Stage at Live Streaming Setup',
@@ -4029,7 +4317,7 @@
             },
             {
               title: '3. Offline Songs, Update ug Backup',
-              body: 'Naka-save tanan sa imong device mao nga mo-andar bisan walay internet. I-click ang <strong>+ Add / Update</strong> para magdugang og kanta, gamita ang <strong>Convert 2-Line Chords → [G]</strong> kung mag-paste og chords gikan sa web, mag-import/export og <code>.json</code> backup, o i-deploy sa Vercel PWA para mag-auto-sync sa <code>songs.json</code> kung naay net.'
+              body: '• <strong>Add / Paste Flow:</strong> I-tap ang <strong>+ Add / Update → Song Editor</strong>, i-paste ang chords, pislita ang <strong>Convert 2-Line Chords → [G]</strong> para kusa ma-align, butangi og Title/Key/BPM, dayon <strong>Save Offline</strong>.<br/>• <strong>Wala sa library?</strong> Gamita ang <strong>Search on Web ↗</strong> button (mo-abli lang og browser tab, walay auto-scrape).<br/>• <strong>Auto Cloud Sync:</strong> Kusa mag-sync kung naay net. Ibutang ang <code>ADMIN_KEY</code> sa <strong>Import Pack</strong> sa owner device lang para maka-save/delete sa cloud database.<br/>• <strong>Copyright Safety:</strong> Originals, public-domain, o chord-only progressions ra ang ibutang sa public cloud database (bawal ang copyrighted lyrics).'
             },
             {
               title: '4. Live Stage ug Live Streaming Setup',
@@ -4270,4 +4558,4 @@
     })();
   </script>
 </body>
-</html>
+</html
