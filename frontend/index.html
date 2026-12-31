@@ -1,0 +1,4131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChordStand Offline — Guitar, Piano, Ukulele &amp; Bass</title>
+  <meta name="theme-color" content="#111418" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #111418;
+      --bg-panel: #191e25;
+      --bg-elevated: #222933;
+      --bg-hover: #2a323e;
+      --border: #2f3846;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-hover: #fbbf24;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 12px;
+      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    body.light {
+      --bg: #f6f4ef;
+      --bg-panel: #ffffff;
+      --bg-elevated: #f1ede4;
+      --bg-hover: #e7e1d5;
+      --border: #ddd5c7;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --accent: #b45309;
+      --accent-soft: rgba(180, 83, 9, 0.12);
+      --accent-hover: #92400e;
+      --danger: #dc2626;
+      --success: #15803d;
+      --shadow: 0 10px 30px rgba(28, 25, 23, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .offline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover {
+      background: var(--bg-hover);
+      border-color: var(--text-muted);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #111418;
+      border-color: var(--accent);
+    }
+
+    body.light button.primary {
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    button.icon-btn {
+      padding: 7px 9px;
+      min-width: 34px;
+      height: 34px;
+    }
+
+    button.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-label {
+      display: inline;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .app-shell.stage-mode .workspace {
+      grid-template-columns: 1fr;
+    }
+
+    .app-shell.stage-mode .sidebar {
+      display: none;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 10px 8px 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .song-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .song-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .song-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .song-item:hover {
+      background: var(--bg-elevated);
+    }
+
+    .song-item.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .song-item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .song-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-item.selected .song-item-title {
+      color: var(--accent);
+    }
+
+    .song-item-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-btn {
+      background: transparent;
+      border: none;
+      padding: 4px;
+      min-width: 28px;
+      height: 28px;
+      color: var(--text-muted);
+      border-radius: 6px;
+    }
+
+    .fav-btn:hover {
+      background: var(--bg-hover);
+      color: var(--accent);
+    }
+
+    .fav-btn.on {
+      color: var(--accent);
+    }
+
+    /* Viewer Area */
+    .viewer-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      position: relative;
+      background: var(--bg);
+    }
+
+    .viewer-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 24px 120px;
+      scroll-behavior: auto;
+    }
+
+    .song-sheet {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .song-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .song-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .song-subtitle {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .song-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .badge.key-badge {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .song-header-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Chords strip */
+    .chords-strip {
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .chords-strip-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chord-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chord-pill {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .chord-pill.active, .chord-pill:hover {
+      background: var(--accent);
+      color: #111418;
+      border-color: var(--accent);
+    }
+
+    body.light .chord-pill.active, body.light .chord-pill:hover {
+      color: #ffffff;
+    }
+
+    .diagram-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .diagram-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+      min-width: 92px;
+    }
+
+    .diagram-card.piano-card {
+      min-width: 210px;
+    }
+
+    .diagram-notes {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-bottom: 4px;
+    }
+
+    .inst-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .inst-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+    }
+
+    .inst-btn.active {
+      background: var(--accent);
+      color: #111418;
+    }
+
+    body.light .inst-btn.active {
+      color: #ffffff;
+    }
+
+    .diagram-name {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .diagram-strum-btn {
+      margin-top: 6px;
+      width: 100%;
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .diagram-strum-btn:hover {
+      background: var(--accent);
+      color: #111418;
+    }
+
+    body.light .diagram-strum-btn:hover {
+      color: #ffffff;
+    }
+
+    .beat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+
+    .beat-dot.pulse {
+      background: var(--accent);
+      transform: scale(1.45);
+    }
+
+    .beat-dot.accent {
+      background: var(--success);
+      transform: scale(1.65);
+    }
+
+    /* Chord Sheet Body */
+    .sheet-body {
+      margin-top: 22px;
+      font-family: var(--font-mono);
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .section-heading {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin: 22px 0 10px;
+    }
+
+    .section-heading:first-child {
+      margin-top: 0;
+    }
+
+    .chord-line-group {
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .chord-row {
+      color: var(--accent);
+      font-weight: 800;
+      min-height: 1.2em;
+      margin-bottom: 0;
+      white-space: pre-wrap;
+    }
+
+    .chord-token {
+      cursor: pointer;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+
+    .chord-token:hover {
+      background: var(--accent-soft);
+      text-decoration: underline;
+    }
+
+    .lyric-row {
+      color: var(--text);
+      margin-top: 0;
+      white-space: pre-wrap;
+    }
+
+    .comment-row {
+      font-family: var(--font-ui);
+      font-style: italic;
+      font-size: 0.85em;
+      color: var(--text-muted);
+      margin: 8px 0;
+    }
+
+    .sheet-end-spacer {
+      margin-top: 40px;
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 13px;
+    }
+
+    /* Countdown banner for Auto-Next */
+    .autonext-banner {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-panel);
+      border: 1px solid var(--accent);
+      box-shadow: var(--shadow);
+      padding: 10px 14px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 30;
+      font-size: 13px;
+      font-weight: 600;
+      max-width: calc(100% - 24px);
+    }
+
+    .autonext-banner.show {
+      display: flex;
+    }
+
+    .mic-hud {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--accent);
+      box-shadow: var(--shadow);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 220px;
+      z-index: 30;
+      font-size: 12px;
+    }
+
+    .mic-hud.show {
+      display: flex;
+    }
+
+    .mic-hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .mic-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    .mic-dot.live {
+      background: var(--success);
+    }
+
+    .mic-meter-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .mic-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.05s linear;
+    }
+
+    .mic-meter-fill.hit {
+      background: var(--success);
+    }
+
+    .mic-threshold-mark {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--text);
+      left: 25%;
+      pointer-events: none;
+    }
+
+    .mic-sens-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .mic-sens-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    /* Sticky Player Control Bar */
+    .player-bar {
+      position: relative;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .progress-track {
+      position: absolute;
+      top: -3px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .speed-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .speed-control input[type="range"] {
+      width: 88px;
+      accent-color: var(--accent);
+    }
+
+    .mini-readout {
+      min-width: 44px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 8px 12px;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: transparent;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field textarea {
+      font-family: var(--font-mono);
+      min-height: 190px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .help-box {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.5;
+    }
+
+    .help-box code {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-size: 11.5px;
+    }
+
+    /* Toast */
+    .tip-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tip-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .tip-arrows {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+
+    .tip-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .capo-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .drill-display {
+      text-align: center;
+      padding: 18px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .drill-pair {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .tuner-note {
+      font-family: var(--font-mono);
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.05;
+    }
+
+    .tuner-note.in-tune {
+      color: var(--success);
+    }
+
+    .tuner-gauge {
+      position: relative;
+      height: 14px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      margin: 12px 0 8px;
+    }
+
+    .tuner-center-line {
+      position: absolute;
+      left: 50%;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      background: var(--success);
+      transform: translateX(-50%);
+    }
+
+    .tuner-needle {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      width: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      left: 50%;
+      transform: translateX(-50%);
+      transition: left 0.06s linear;
+    }
+
+    .tuner-needle.in-tune {
+      background: var(--success);
+    }
+
+    .tuner-strings {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .drill-timer {
+      font-family: var(--font-mono);
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      right: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Mobile Responsive */
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 55px;
+        bottom: 0;
+        left: 0;
+        width: min(86vw, 320px);
+        z-index: 60;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: var(--shadow);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .btn-label {
+        display: none;
+      }
+
+      .viewer-scroll {
+        padding: 14px 14px 130px;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .song-title {
+        font-size: 21px;
+      }
+
+      .player-bar {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .speed-control input[type="range"] {
+        width: 68px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" title="Toggle Song List" aria-label="Toggle Song List">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">ChordStand Offline</span>
+          <span class="offline-pill"><span class="offline-dot"></span>Offline Ready · Local Storage</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="openHelpBtn" title="Help Guide (English / Tagalog / Bisaya)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span class="btn-label">Help</span>
+        </button>
+        <button id="openTipsBtn" title="Guitar Tips, Easy Capo Finder &amp; 1-Min Drill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span class="btn-label">Tips</span>
+        </button>
+        <button class="primary" id="openAddBtn" title="Add or Import Songs">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="btn-label">Add / Update</span>
+        </button>
+        <button class="icon-btn" id="soundToggleBtn" title="Audio Muted (Live Mode) — Click to unmute" aria-label="Toggle Sound">
+          <svg id="soundIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <button class="icon-btn" id="wakeLockBtn" title="Keep Screen Awake while playing" aria-label="Keep Screen Awake">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button class="icon-btn" id="stageModeBtn" title="Stage Mode (F)" aria-label="Toggle Stage Mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+          <div class="search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="searchInput" class="search-input" placeholder="Search title, artist, key..." />
+          </div>
+          <div class="filter-row" id="filterRow"></div>
+          <div class="song-count">
+            <span id="songCountText">0 songs</span>
+            <span id="lastUpdatedText">Saved locally</span>
+          </div>
+        </div>
+        <div class="song-list" id="songList"></div>
+      </aside>
+
+      <!-- Song Viewer -->
+      <main class="viewer-col">
+        <div class="viewer-scroll" id="viewerScroll">
+          <div class="song-sheet" id="songSheet"></div>
+        </div>
+
+        <!-- Mic Strum-Follow HUD -->
+        <div class="mic-hud" id="micHud" role="status" aria-live="polite">
+          <div class="mic-hud-top">
+            <span><span class="mic-dot" id="micDot"></span><span id="micStatusText">Listening...</span></span>
+            <button id="micCloseBtn" style="padding:2px 7px;font-size:11px;">Stop</button>
+          </div>
+          <div class="mic-meter-track" title="Live Mic Audio Level">
+            <div class="mic-meter-fill" id="micMeterFill"></div>
+            <div class="mic-threshold-mark" id="micThresholdMark"></div>
+          </div>
+          <div class="mic-sens-row">
+            <span>Sens</span>
+            <input type="range" id="micSensSlider" min="1" max="15" step="0.5" value="4" />
+            <span id="micSensReadout">0.04</span>
+          </div>
+        </div>
+
+        <!-- Auto-Next Countdown Banner -->
+        <div class="autonext-banner" id="autoNextBanner">
+          <span id="autoNextText">Next song in 5s...</span>
+          <button class="primary" id="autoNextNowBtn" style="padding:4px 10px;font-size:12px;">Next Now</button>
+          <button id="autoNextCancelBtn" style="padding:4px 10px;font-size:12px;">Stop</button>
+        </div>
+
+        <!-- Hands-Free Sticky Player Bar -->
+        <footer class="player-bar">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+          <div class="ctrl-group">
+            <button class="icon-btn" id="prevSongBtn" title="Previous Song (P / Left Arrow)" aria-label="Previous Song">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button class="primary" id="playScrollBtn" title="Start/Pause Auto-Scroll (Space)" style="min-width:118px;">
+              <svg id="playIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <span id="playBtnText">Auto-Scroll</span>
+            </button>
+            <button class="icon-btn" id="nextSongBtn" title="Next Song (N / Right Arrow)" aria-label="Next Song">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="speed-control" title="Auto-Scroll Speed (Up/Down Arrows)">
+              <span>Speed</span>
+              <input type="range" id="speedSlider" min="8" max="120" step="2" value="28" />
+              <span class="mini-readout" id="speedReadout">28px</span>
+            </div>
+
+            <button id="micFollowBtn" title="Mic Strum-Follow Auto-Scroll (V)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              <span>Mic</span>
+            </button>
+
+            <button id="metronomeBtn" title="BPM Metronome Click (M)">
+              <span class="beat-dot" id="beatDot"></span>
+              <span id="metronomeLabel">Beat</span>
+            </button>
+
+            <button id="autoNextToggleBtn" title="Automatically jump to next song when scroll ends">
+              <span>Auto-Next:</span>
+              <strong id="autoNextState">ON</strong>
+            </button>
+          </div>
+
+          <div class="ctrl-group">
+            <button class="icon-btn" id="transposeDownBtn" title="Transpose Down (-1 semitone)">-</button>
+            <span class="mini-readout" id="transposeReadout" title="Transpose Semitones">0</span>
+            <button class="icon-btn" id="transposeUpBtn" title="Transpose Up (+1 semitone)">+</button>
+
+            <button class="icon-btn" id="fontDownBtn" title="Smaller Text">A-</button>
+            <button class="icon-btn" id="fontUpBtn" title="Larger Text">A+</button>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit / Import / Export Modal -->
+  <div class="modal-backdrop" id="songModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modalTitle">Add or Update Songs</h2>
+        <button class="icon-btn" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-tabs" id="modalTabs">
+        <button class="tab-btn active" data-tab="editor">Song Editor</button>
+        <button class="tab-btn" data-tab="import">Import Pack</button>
+        <button class="tab-btn" data-tab="backup">Export / Shortcuts</button>
+      </div>
+
+      <!-- Tab 1: Add/Edit Song -->
+      <div class="modal-body" id="tab-editor">
+        <div class="help-box">
+          Use inline bracket chords (ChordPro format): <code>[G]Bahay kubo, [C]kahit [D]munti</code>. Chords automatically align above lyrics and transpose live!
+        </div>
+        <div class="field">
+          <label for="fTitle">Song Title</label>
+          <input type="text" id="fTitle" placeholder="e.g. Sunset Acoustic" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fArtist">Artist / Source</label>
+            <input type="text" id="fArtist" placeholder="e.g. Traditional / Original" />
+          </div>
+          <div class="field">
+            <label for="fKey">Original Key</label>
+            <select id="fKey">
+              <option>C</option><option>C#</option><option>D</option><option>Eb</option>
+              <option>E</option><option>F</option><option>F#</option><option>G</option>
+              <option>Ab</option><option>A</option><option>Bb</option><option>B</option>
+              <option>Am</option><option>Bm</option><option>Cm</option><option>Dm</option>
+              <option>Em</option><option>Fm</option><option>Gm</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fCategory">Category</label>
+            <select id="fCategory">
+              <option>Folk</option>
+              <option>Ballad</option>
+              <option>Practice</option>
+              <option>Custom</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fBpm">BPM (Tempo)</label>
+            <input type="number" id="fBpm" min="40" max="220" value="90" />
+          </div>
+          <div class="field">
+            <label for="fCapo">Suggested Capo</label>
+            <input type="number" id="fCapo" min="0" max="11" value="0" />
+          </div>
+          <div class="field">
+            <label for="fScrollSpeed">Default Scroll (px/s)</label>
+            <input type="number" id="fScrollSpeed" min="8" max="120" value="28" />
+          </div>
+        </div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label for="fBody">Lyrics &amp; Chords</label>
+            <button type="button" id="convertTwoLineBtn" style="padding:3px 9px;font-size:11px;" title="Convert pasted two-line chord sheets into [G]ChordPro format">Convert 2-Line Chords → [G]</button>
+          </div>
+          <textarea id="fBody" placeholder="{Verse 1}&#10;[G]Write your lyrics [C]with chords in [D]brackets&#10;[Em]Like this [C]for hands-free [G]auto-scroll"></textarea>
+        </div>
+      </div>
+
+      <!-- Tab 2: Import / Receive Song Pack -->
+      <div class="modal-body" id="tab-import" style="display:none;">
+        <div class="help-box">
+          <strong>Receive new songs offline:</strong> Load a <code>.json</code> song pack file (shared via chat, email, Bluetooth, or USB) or paste JSON / ChordPro text below to merge new songs directly into your offline library.
+        </div>
+        <div class="field">
+          <label for="importFileInput">Choose a .json or .txt / .cho file</label>
+          <input type="file" id="importFileInput" accept=".json,.txt,.cho,.pro" />
+        </div>
+        <div class="field">
+          <label for="importTextArea">Or paste Song Pack JSON here</label>
+          <textarea id="importTextArea" placeholder='[{"title":"New Song","artist":"Me","key":"G","category":"Custom","bpm":88,"capo":0,"scrollSpeed":26,"body":"{Verse}\n[G]Line one [C]here\n[D]Line two [G]here"}]'></textarea>
+        </div>
+        <div class="field-row" style="grid-template-columns:1fr 1fr;">
+          <button class="primary" id="importMergeBtn">Merge New Songs</button>
+          <button id="importReplaceBtn">Replace Entire Library</button>
+        </div>
+        <button id="syncOnlineBtn" style="margin-top:4px;">↻ Sync Online (songs.json)</button>
+      </div>
+
+      <!-- Tab 3: Export / Shortcuts -->
+      <div class="modal-body" id="tab-backup" style="display:none;">
+        <div class="help-box">
+          <strong>Share or back up your offline songbook:</strong> Export everything as a single <code>.json</code> file you can send to bandmates or import on another phone or tablet.
+        </div>
+        <div class="field-row" style="grid-template-columns:1fr 1fr;">
+          <button class="primary" id="exportJsonBtn">Download Songbook (.json)</button>
+          <button id="copyJsonBtn">Copy Songbook JSON</button>
+        </div>
+        <div class="help-box" style="margin-top:6px;">
+          <strong>Hands-Free Keyboard &amp; Foot-Pedal Shortcuts</strong><br/>
+          • <code>Space</code> — Start / Pause Auto-Scroll<br/>
+          • <code>→</code> or <code>N</code> — Next Song in list/setlist<br/>
+          • <code>←</code> or <code>P</code> — Previous Song<br/>
+          • <code>↑</code> / <code>↓</code> — Increase / Decrease Scroll Speed<br/>
+          • <code>F</code> — Toggle Stage (Full-Screen) Mode<br/>
+          • <code>V</code> — Toggle Mic Strum-Follow<br/>
+          • <code>M</code> — Toggle BPM Metronome<br/>
+          • <code>R</code> — Reset scroll back to top
+        </div>
+        <div class="field" style="margin-top:6px;">
+          <button class="danger" id="resetLibraryBtn">Reset to Default Starter Songs</button>
+        </div>
+      </div>
+
+      <div class="modal-foot" id="editorFoot">
+        <button id="cancelEditorBtn">Cancel</button>
+        <button class="primary" id="saveSongBtn">Save Offline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guitar Tips & Capo Helper Modal -->
+  <div class="modal-backdrop" id="tipsModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tipsModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="tipsModalTitle">Guitar Tips &amp; Capo Helper</h2>
+        <button class="icon-btn" id="closeTipsModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-tabs" id="tipsModalTabs">
+        <button class="tab-btn active" data-tiptab="capo">Easy Capo</button>
+        <button class="tab-btn" data-tiptab="strum">Strumming &amp; Form</button>
+        <button class="tab-btn" data-tiptab="drill">1-Min Drill</button>
+        <button class="tab-btn" data-tiptab="tuner">Tuner</button>
+      </div>
+
+      <!-- Tab: Easy Capo -->
+      <div class="modal-body" id="tiptab-capo">
+        <div class="help-box" id="capoCurrentInfo">
+          Showing easy open-chord shapes for the current song.
+        </div>
+        <div id="capoSuggestions" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <!-- Tab: Strumming & Form -->
+      <div class="modal-body" id="tiptab-strum" style="display:none;">
+        <div class="tip-card">
+          <div class="tip-card-title">Pop / Acoustic Standard (4/4)</div>
+          <div class="tip-arrows">↓  ↓ ↑  ↑ ↓ ↑</div>
+          <div class="tip-desc">Keep your wrist moving continuously down-up on every beat. Skip hitting strings on the missing strokes.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-title">Slow Ballad (4/4)</div>
+          <div class="tip-arrows">↓   ↓ ↑  ↓ ↑</div>
+          <div class="tip-desc">Accent beat 1 softly with bass strings, then brush treble strings cleanly on the upstrokes.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-title">Folk / Waltz (3/4 — e.g. Amazing Grace)</div>
+          <div class="tip-arrows">↓   ↓ ↑   ↓ ↑</div>
+          <div class="tip-desc">Count <strong>1-2-3, 1-2-3</strong>. Strong down-strum on 1, lighter brush on 2 and 3.</div>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-title">Clean Chord Checklist</div>
+          <div class="tip-desc">
+            • Press right <strong>behind the fret wire</strong> (less buzz, less finger force).<br/>
+            • Curve fingertips so adjacent open strings ring cleanly.<br/>
+            • Keep thumb near the back-center of the neck for easier chord changes.<br/>
+            • Mute unused low strings (<code>×</code>) with your thumb or fingertip.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: 1-Min Chord-Change Drill -->
+      <div class="modal-body" id="tiptab-drill" style="display:none;">
+        <div class="help-box">
+          Switch cleanly back and forth between two chords for 60 seconds. Count every clean switch and try to beat your score next session! (Silent visual timer — safe for live prep.)
+        </div>
+        <div class="field">
+          <label for="drillPairSelect">Chord Pair</label>
+          <select id="drillPairSelect">
+            <option value="G ↔ D">G ↔ D (Beginner Essential)</option>
+            <option value="C ↔ Am">C ↔ Am (Pivot Finger)</option>
+            <option value="G ↔ Em">G ↔ Em (Ballad / Pop)</option>
+            <option value="D ↔ A">D ↔ A (Classic Rock / Folk)</option>
+            <option value="C ↔ G">C ↔ G (Fast Switch)</option>
+            <option value="Am ↔ F">Am ↔ F (Barre Prep)</option>
+          </select>
+        </div>
+        <div class="drill-display">
+          <div class="drill-pair" id="drillPairLabel">G ↔ D</div>
+          <div class="drill-timer" id="drillTimerDisplay">60s</div>
+        </div>
+        <div class="field-row" style="grid-template-columns:1fr 1fr;">
+          <button class="primary" id="drillStartBtn">Start 60s Drill</button>
+          <button id="drillResetBtn">Reset</button>
+        </div>
+      </div>
+      <!-- Tab: Mic Guitar Tuner -->
+      <div class="modal-body" id="tiptab-tuner" style="display:none;">
+        <div class="help-box">
+          Pluck one open string at a time near your mic. Standard guitar tuning: <code>E2 · A2 · D3 · G3 · B3 · E4</code> (requires HTTPS/localhost).
+        </div>
+        <div class="drill-display">
+          <div class="tuner-note" id="tunerNote">--</div>
+          <div style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono);" id="tunerFreq">0.0 Hz · 0 cents</div>
+          <div class="tuner-gauge">
+            <div class="tuner-center-line"></div>
+            <div class="tuner-needle" id="tunerNeedle"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);">
+            <span>♭ Flat (-50¢)</span>
+            <span>In Tune</span>
+            <span>Sharp (+50¢) ♯</span>
+          </div>
+          <div class="tuner-strings">
+            <span class="badge">E2 (82Hz)</span>
+            <span class="badge">A2 (110Hz)</span>
+            <span class="badge">D3 (147Hz)</span>
+            <span class="badge">G3 (196Hz)</span>
+            <span class="badge">B3 (247Hz)</span>
+            <span class="badge">E4 (330Hz)</span>
+          </div>
+        </div>
+        <div class="field-row" style="grid-template-columns:1fr 1fr;">
+          <button class="primary" id="tunerStartBtn">Start Mic Tuner</button>
+          <button id="tunerStopBtn">Stop Tuner</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multilingual Help Guide Modal (English / Tagalog / Bisaya) -->
+  <div class="modal-backdrop" id="helpModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="helpModalTitle">Help &amp; Live Setup Guide</h2>
+        <button class="icon-btn" id="closeHelpModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-tabs" id="helpLangTabs">
+        <button class="tab-btn active" data-lang="en">English</button>
+        <button class="tab-btn" data-lang="tl">Tagalog</button>
+        <button class="tab-btn" data-lang="ceb">Bisaya</button>
+      </div>
+      <div class="modal-body" id="helpContentArea"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'chordstand_offline_v1';
+      var PREFS_KEY = 'chordstand_prefs_v1';
+
+      // Standard guitar chord fingerings: [E, A, D, G, B, e] (-1 = muted, 0 = open)
+      var CHORD_SHAPES = {
+        'C':    [-1, 3, 2, 0, 1, 0],
+        'C7':   [-1, 3, 2, 3, 1, 0],
+        'Cmaj7':[-1, 3, 2, 0, 0, 0],
+        'Csus4':[-1, 3, 3, 0, 1, 1],
+        'Cm':   [-1, 3, 5, 5, 4, 3],
+        'C#m':  [-1, 4, 6, 6, 5, 4],
+        'C#':   [-1, 4, 6, 6, 6, 4],
+        'Db':   [-1, 4, 6, 6, 6, 4],
+        'D':    [-1, -1, 0, 2, 3, 2],
+        'D7':   [-1, -1, 0, 2, 1, 2],
+        'Dm':   [-1, -1, 0, 2, 3, 1],
+        'Dm7':  [-1, -1, 0, 2, 1, 1],
+        'Dsus4':[-1, -1, 0, 2, 3, 3],
+        'Eb':   [-1, -1, 1, 3, 4, 3],
+        'E':    [0, 2, 2, 1, 0, 0],
+        'E7':   [0, 2, 0, 1, 0, 0],
+        'Em':   [0, 2, 2, 0, 0, 0],
+        'Em7':  [0, 2, 0, 0, 0, 0],
+        'F':    [1, 3, 3, 2, 1, 1],
+        'Fmaj7':[-1, -1, 3, 2, 1, 0],
+        'Fm':   [1, 3, 3, 1, 1, 1],
+        'F#':   [2, 4, 4, 3, 2, 2],
+        'F#m':  [2, 4, 4, 2, 2, 2],
+        'G':    [3, 2, 0, 0, 0, 3],
+        'G7':   [3, 2, 0, 0, 0, 1],
+        'Gmaj7':[3, 2, 0, 0, 0, 2],
+        'Gsus4':[3, 3, 0, 0, 1, 3],
+        'Gm':   [3, 5, 5, 3, 3, 3],
+        'G#m':  [4, 6, 6, 4, 4, 4],
+        'Ab':   [4, 6, 6, 5, 4, 4],
+        'A':    [-1, 0, 2, 2, 2, 0],
+        'A7':   [-1, 0, 2, 0, 2, 0],
+        'Asus2':[-1, 0, 2, 2, 0, 0],
+        'Asus4':[-1, 0, 2, 2, 3, 0],
+        'Am':   [-1, 0, 2, 2, 1, 0],
+        'Am7':  [-1, 0, 2, 0, 1, 0],
+        'Bb':   [-1, 1, 3, 3, 3, 1],
+        'Bbm':  [-1, 1, 3, 3, 2, 1],
+        'B':    [-1, 2, 4, 4, 4, 2],
+        'B7':   [-1, 2, 1, 2, 0, 2],
+        'Bm':   [-1, 2, 4, 4, 3, 2]
+      };
+
+      var NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      var NOTES_FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+      var ENHARMONIC = {
+        'Db': 'C#', 'Eb': 'D#', 'Gb': 'F#', 'Ab': 'G#', 'Bb': 'A#',
+        'Cb': 'B', 'Fb': 'E', 'E#': 'F', 'B#': 'C'
+      };
+
+      // Public-domain / traditional starter songs + practice progressions
+      var DEFAULT_SONGS = [
+        {
+          id: 'bahay-kubo',
+          title: 'Bahay Kubo',
+          artist: 'Traditional Filipino Folk',
+          key: 'G',
+          category: 'Folk',
+          bpm: 112,
+          capo: 0,
+          scrollSpeed: 24,
+          favorite: true,
+          body: [
+            '{Intro}',
+            '[G]  [C]  [D7]  [G]',
+            '',
+            '{Verse 1}',
+            '[G]Bahay kubo, kahit [C]munti',
+            'Ang ha[D7]laman doon ay sari-[G]sari',
+            'Singkamas at [C]talong, sigarilyas at ma[D7]ni',
+            'Sitaw, bataw, pa[G]tani.',
+            '',
+            '{Verse 2}',
+            '[G]Kundol, patola, [C]upo\'t kalabasa',
+            'At saka mayro\'n pang [D7]labanos, musta[G]sa',
+            'Sibuyas, ka[C]matis, bawang at lu[D7]ya',
+            'Sa paligid-ligid ay puno ng li[G]nga.',
+            '',
+            '{Outro}',
+            '[G]  [C]  [D7]  [G]'
+          ].join('\n')
+        },
+        {
+          id: 'amazing-grace',
+          title: 'Amazing Grace',
+          artist: 'Public Domain Hymn (John Newton)',
+          key: 'G',
+          category: 'Ballad',
+          bpm: 78,
+          capo: 0,
+          scrollSpeed: 20,
+          favorite: true,
+          body: [
+            '{Verse 1}',
+            'A[G]mazing grace, how [C]sweet the [G]sound',
+            'That saved a wretch like [D7]me',
+            'I [G]once was lost, but [C]now am [G]found',
+            'Was [Em]blind, but [D]now I [G]see.',
+            '',
+            '{Verse 2}',
+            '\'Twas [G]grace that taught my [C]heart to [G]fear',
+            'And grace my fears re[D7]lieved',
+            'How [G]precious did that [C]grace ap[G]pear',
+            'The [Em]hour I [D]first be[G]lieved.',
+            '',
+            '{Verse 3}',
+            'Through [G]many dangers, [C]toils and [G]snares',
+            'I have already [D7]come',
+            '\'Tis [G]grace has brought me [C]safe thus [G]far',
+            'And [Em]grace will [D]lead me [G]home.'
+          ].join('\n')
+        },
+        {
+          id: 'house-of-the-rising-sun',
+          title: 'House of the Rising Sun',
+          artist: 'Traditional Folk Ballad',
+          key: 'Am',
+          category: 'Folk',
+          bpm: 84,
+          capo: 0,
+          scrollSpeed: 22,
+          favorite: false,
+          body: [
+            '# Arpeggio 6/8 pattern: pluck bass then G-B-e-B-G',
+            '{Intro}',
+            '[Am]  [C]  [D]  [F]  [Am]  [E7]  [Am]  [E7]',
+            '',
+            '{Verse 1}',
+            'There [Am]is a [C]house in [D]New Or[F]leans',
+            'They [Am]call the [C]Rising [E7]Sun',
+            'And it\'s [Am]been the [C]ruin of [D]many a poor [F]boy',
+            'And [Am]God, I [E7]know I\'m [Am]one.',
+            '',
+            '{Verse 2}',
+            'My [Am]mother [C]was a [D]tailor [F]she',
+            'She [Am]sewed my [C]new blue [E7]jeans',
+            'My [Am]father [C]was a [D]gamblin\' [F]man',
+            '[Am]Down in [E7]New Or[Am]leans.',
+            '',
+            '{Outro}',
+            '[Am]  [C]  [D]  [F]  [Am]  [E7]  [Am]'
+          ].join('\n')
+        },
+        {
+          id: 'leron-leron-sinta',
+          title: 'Leron Leron Sinta',
+          artist: 'Traditional Filipino Folk',
+          key: 'C',
+          category: 'Folk',
+          bpm: 118,
+          capo: 0,
+          scrollSpeed: 26,
+          favorite: false,
+          body: [
+            '{Verse 1}',
+            '[C]Leron, Leron sinta, buko ng pa[G7]paya',
+            'Dala-dala\'y buslo, sisidlan ng bu[C]nga',
+            'Pagdating sa dulo\'y na[C7]bali ang sa[F]nga',
+            'Kapos kapa[C]laran, hu[G7]manap ng i[C]ba.',
+            '',
+            '{Verse 2}',
+            '[C]Gumising ka, Neneng, tayo\'y mana[G7]mpalok',
+            'Dalhin mo ang buslong sisidlan ng hi[C]nog',
+            'Pagdating sa dulo\'y la[C7]lambay-lam[F]bayog',
+            'Kumapit ka, [C]Neneng, ba[G7]ka ka mahu[C]log.'
+          ].join('\n')
+        },
+        {
+          id: 'pop-progression-practice',
+          title: 'I - V - vi - IV Pop Jam',
+          artist: 'Practice Template',
+          key: 'G',
+          category: 'Practice',
+          bpm: 96,
+          capo: 0,
+          scrollSpeed: 28,
+          favorite: false,
+          body: [
+            '# Classic four-chord loop for strumming & vocal warmup',
+            '{Pattern A - Slow Strum (D  D U  U D U)}',
+            '[G]1  2  3  4   [D]1  2  3  4',
+            '[Em]1  2  3  4   [C]1  2  3  4',
+            '',
+            '{Pattern B - Double Time}',
+            '[G]One and two and [D]three and four and',
+            '[Em]One and two and [C]three and four and',
+            '',
+            '{Bridge Variation (ii - IV - I - V)}',
+            '[Am]Build the tension [C]hold the beat',
+            '[G]Bring it home and [D]loop again',
+            '',
+            '{Final Chorus}',
+            '[G]  [D]  [Em]  [C]',
+            '[G]  [D]  [C]  [G]'
+          ].join('\n')
+        },
+        {
+          id: 'auld-lang-syne',
+          title: 'Auld Lang Syne',
+          artist: 'Traditional Scottish (Robert Burns)',
+          key: 'G',
+          category: 'Ballad',
+          bpm: 90,
+          capo: 0,
+          scrollSpeed: 22,
+          favorite: false,
+          body: [
+            '{Verse 1}',
+            'Should [G]old acquaintance [D]be forgot',
+            'And [Em]never brought to [C]mind?',
+            'Should [G]old acquaintance [D]be forgot',
+            'And [Em]days of [C]auld lang [G]syne?',
+            '',
+            '{Chorus}',
+            'For [G]auld lang [D]syne, my dear',
+            'For [Em]auld lang [C]syne',
+            'We\'ll [G]take a cup of [D]kindness yet',
+            'For [Em]auld lang [C]syne.'
+          ].join('\n')
+        }
+      ];
+
+      // State
+      var songs = [];
+      var activeFilter = 'All';
+      var searchQuery = '';
+      var selectedSongId = null;
+      var transposeOffset = 0;
+      var fontSize = 17;
+      var autoScrollSpeed = 28; // px per second
+      var isScrolling = false;
+      var autoNextEnabled = true;
+      var stageMode = false;
+      var editingSongId = null;
+      var selectedDiagramChord = null;
+      var rafId = null;
+      var lastFrameTime = 0;
+      var scrollRemainder = 0;
+      var autoNextTimer = null;
+      var autoNextSeconds = 0;
+      var toastTimer = null;
+      var activeModalTab = 'editor';
+      var audioCtx = null;
+      var soundEnabled = false; // Silent by default for live gigs
+      var instrument = 'guitar';
+      var helpLang = 'en';
+      var metronomeOn = false;
+      var metronomeTimer = null;
+      var metronomeBeat = 0;
+      var sampleProgTimer = null;
+      var wakeLockObj = null;
+      var wakeLockUserOn = false;
+      var micActive = false;
+      var micStream = null;
+      var micAnalyser = null;
+      var micRafId = null;
+      var micThreshold = 0.04;
+      var micLastStrumAt = 0;
+
+      // DOM elements
+      var appShell = document.getElementById('appShell');
+      var sidebar = document.getElementById('sidebar');
+      var searchInput = document.getElementById('searchInput');
+      var filterRow = document.getElementById('filterRow');
+      var songCountText = document.getElementById('songCountText');
+      var lastUpdatedText = document.getElementById('lastUpdatedText');
+      var songList = document.getElementById('songList');
+      var viewerScroll = document.getElementById('viewerScroll');
+      var songSheet = document.getElementById('songSheet');
+      var progressFill = document.getElementById('progressFill');
+      var playScrollBtn = document.getElementById('playScrollBtn');
+      var playBtnText = document.getElementById('playBtnText');
+      var playIcon = document.getElementById('playIcon');
+      var speedSlider = document.getElementById('speedSlider');
+      var speedReadout = document.getElementById('speedReadout');
+      var autoNextToggleBtn = document.getElementById('autoNextToggleBtn');
+      var autoNextState = document.getElementById('autoNextState');
+      var autoNextBanner = document.getElementById('autoNextBanner');
+      var autoNextText = document.getElementById('autoNextText');
+      var transposeReadout = document.getElementById('transposeReadout');
+      var soundToggleBtn = document.getElementById('soundToggleBtn');
+      var soundIcon = document.getElementById('soundIcon');
+      var wakeLockBtn = document.getElementById('wakeLockBtn');
+      var metronomeBtn = document.getElementById('metronomeBtn');
+      var beatDot = document.getElementById('beatDot');
+      var metronomeLabel = document.getElementById('metronomeLabel');
+      var micFollowBtn = document.getElementById('micFollowBtn');
+      var micHud = document.getElementById('micHud');
+      var micDot = document.getElementById('micDot');
+      var micStatusText = document.getElementById('micStatusText');
+      var micMeterFill = document.getElementById('micMeterFill');
+      var micThresholdMark = document.getElementById('micThresholdMark');
+      var micSensSlider = document.getElementById('micSensSlider');
+      var micSensReadout = document.getElementById('micSensReadout');
+      var songModalBackdrop = document.getElementById('songModalBackdrop');
+      var editorFoot = document.getElementById('editorFoot');
+      var toastEl = document.getElementById('toast');
+
+      // Storage helpers (wrapped in try/catch for sandbox safety)
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              songs = parsed;
+            }
+          }
+        } catch (e) {
+          songs = [];
+        }
+        if (!songs.length) {
+          songs = JSON.parse(JSON.stringify(DEFAULT_SONGS));
+        }
+
+        try {
+          var rawPrefs = localStorage.getItem(PREFS_KEY);
+          if (rawPrefs) {
+            var p = JSON.parse(rawPrefs);
+            if (p.theme === 'light') document.body.classList.add('light');
+            if (typeof p.fontSize === 'number') fontSize = Math.min(28, Math.max(13, p.fontSize));
+            if (typeof p.autoNextEnabled === 'boolean') autoNextEnabled = p.autoNextEnabled;
+            if (p.instrument === 'piano' || p.instrument === 'guitar' || p.instrument === 'ukulele' || p.instrument === 'bass') instrument = p.instrument;
+            if (p.helpLang === 'en' || p.helpLang === 'tl' || p.helpLang === 'ceb') helpLang = p.helpLang;
+            if (typeof p.lastUpdated === 'string') lastUpdatedText.textContent = 'Updated ' + p.lastUpdated;
+          }
+        } catch (e) {}
+
+        selectedSongId = songs[0] ? songs[0].id : null;
+      }
+
+      function saveSongs(stamp) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+          if (stamp) {
+            var d = new Date();
+            var label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+            lastUpdatedText.textContent = 'Updated ' + label;
+            savePrefs({ lastUpdated: label });
+          }
+        } catch (e) {}
+      }
+
+      function savePrefs(extra) {
+        try {
+          var existing = {};
+          var raw = localStorage.getItem(PREFS_KEY);
+          if (raw) existing = JSON.parse(raw) || {};
+          existing.theme = document.body.classList.contains('light') ? 'light' : 'dark';
+          existing.fontSize = fontSize;
+          existing.autoNextEnabled = autoNextEnabled;
+          existing.instrument = instrument;
+          existing.helpLang = helpLang;
+          if (extra) {
+            Object.keys(extra).forEach(function (k) { existing[k] = extra[k]; });
+          }
+          localStorage.setItem(PREFS_KEY, JSON.stringify(existing));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Music theory: transpose single chord token
+      function transposeNote(note, semitones, preferFlat) {
+        var norm = ENHARMONIC[note] || note;
+        var idx = NOTES_SHARP.indexOf(norm);
+        if (idx === -1) return note;
+        var nextIdx = (idx + semitones + 120) % 12;
+        return preferFlat ? NOTES_FLAT[nextIdx] : NOTES_SHARP[nextIdx];
+      }
+
+      function transposeChord(chord, semitones) {
+        if (!semitones) return chord;
+        var preferFlat = chord.indexOf('b') !== -1;
+        return chord.replace(/^([A-G][#b]?)([^/]*)(\/([A-G][#b]?))?$/, function (_, root, suffix, slashPart, bass) {
+          var newRoot = transposeNote(root, semitones, preferFlat);
+          var newBass = bass ? '/' + transposeNote(bass, semitones, preferFlat) : '';
+          return newRoot + suffix + newBass;
+        });
+      }
+
+      // Parse ChordPro lines into aligned chord/lyric rows
+      function extractUniqueChords(body, semitones) {
+        var seen = {};
+        var list = [];
+        var regex = /\[([^\]]+)\]/g;
+        var m;
+        while ((m = regex.exec(body)) !== null) {
+          var c = transposeChord(m[1].trim(), semitones);
+          if (c && !seen[c]) {
+            seen[c] = true;
+            list.push(c);
+          }
+        }
+        return list;
+      }
+
+      function parseLineToPairs(line, semitones) {
+        // Returns { chordsText, lyricText, chordPositions }
+        var regex = /\[([^\]]+)\]/g;
+        var lastIndex = 0;
+        var lyricOut = '';
+        var chordTokens = [];
+        var m;
+
+        while ((m = regex.exec(line)) !== null) {
+          var before = line.slice(lastIndex, m.index);
+          lyricOut += before;
+          var transposed = transposeChord(m[1].trim(), semitones);
+          chordTokens.push({ col: lyricOut.length, chord: transposed });
+          lastIndex = m.index + m[0].length;
+        }
+        lyricOut += line.slice(lastIndex);
+
+        if (chordTokens.length === 0) {
+          return { hasChords: false, lyricText: lyricOut, chordHtml: '' };
+        }
+
+        // Build chord row HTML keeping exact column alignment
+        var chordCursor = 0;
+        var chordHtml = '';
+        for (var i = 0; i < chordTokens.length; i++) {
+          var tok = chordTokens[i];
+          var gap = tok.col - chordCursor;
+          if (gap > 0) {
+            chordHtml += ' '.repeat(gap);
+            chordCursor += gap;
+          } else if (i > 0 && gap <= 0) {
+            chordHtml += ' ';
+            chordCursor += 1;
+          }
+          chordHtml += '<span class="chord-token" data-chord="' + escapeHtml(tok.chord) + '">' + escapeHtml(tok.chord) + '</span>';
+          chordCursor += tok.chord.length;
+        }
+        return { hasChords: true, lyricText: lyricOut, chordHtml: chordHtml };
+      }
+
+      // Offline Web Audio synthesizer (0 KB network audio)
+      var OPEN_STRING_MIDI = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4
+
+      function ensureAudioCtx() {
+        var AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function getChordFrets(chordName) {
+        var lookup = chordName.split('/')[0].trim();
+        var frets = CHORD_SHAPES[lookup];
+        if (!frets) {
+          var simple = lookup.replace(/(maj7|add9|sus4|sus2|dim|aug|7|6|9)$/, '');
+          frets = CHORD_SHAPES[simple];
+        }
+        return frets || null;
+      }
+
+      function midiToHz(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function playChordStrum(chordName) {
+        if (!soundEnabled) return;
+        var frets = getChordFrets(chordName);
+        if (!frets) return;
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+
+        var now = ctx.currentTime;
+        var master = ctx.createGain();
+        master.gain.setValueAtTime(0.32, now);
+
+        var filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2800, now);
+        filter.frequency.exponentialRampToValueAtTime(900, now + 1.4);
+
+        filter.connect(master);
+        master.connect(ctx.destination);
+
+        var strumIndex = 0;
+        for (var i = 0; i < 6; i++) {
+          var f = frets[i];
+          if (f < 0) continue;
+          var freq = midiToHz(OPEN_STRING_MIDI[i] + f);
+          var start = now + strumIndex * 0.032;
+          strumIndex++;
+
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = i < 3 ? 'sawtooth' : 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+
+          g.gain.setValueAtTime(0.0008, start);
+          g.gain.linearRampToValueAtTime(i < 3 ? 0.16 : 0.22, start + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0005, start + 1.65);
+
+          osc.connect(g);
+          g.connect(filter);
+          osc.start(start);
+          osc.stop(start + 1.7);
+        }
+      }
+
+      // Piano chord interval engine & warm Web Audio keys synthesizer
+      var PIANO_INTERVALS = {
+        '':      [0, 4, 7],
+        'maj':   [0, 4, 7],
+        'm':     [0, 3, 7],
+        'min':   [0, 3, 7],
+        '7':     [0, 4, 7, 10],
+        'maj7':  [0, 4, 7, 11],
+        'm7':    [0, 3, 7, 10],
+        'min7':  [0, 3, 7, 10],
+        'sus4':  [0, 5, 7],
+        'sus2':  [0, 2, 7],
+        'dim':   [0, 3, 6],
+        'aug':   [0, 4, 8],
+        '6':     [0, 4, 7, 9],
+        'm6':    [0, 3, 7, 9],
+        'add9':  [0, 4, 7, 14],
+        '9':     [0, 4, 7, 10, 14]
+      };
+
+      function noteNameToIndex(note) {
+        var norm = ENHARMONIC[note] || note;
+        return NOTES_SHARP.indexOf(norm);
+      }
+
+      function getPianoMidiNotes(chordName) {
+        var m = String(chordName || '').trim().match(/^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/);
+        if (!m) return null;
+        var rootIdx = noteNameToIndex(m[1]);
+        if (rootIdx === -1) return null;
+        var qualityRaw = (m[2] || '').trim();
+        var intervals = PIANO_INTERVALS[qualityRaw];
+        if (!intervals) {
+          if (qualityRaw.indexOf('maj7') !== -1) intervals = PIANO_INTERVALS['maj7'];
+          else if (qualityRaw.indexOf('m7') !== -1) intervals = PIANO_INTERVALS['m7'];
+          else if (qualityRaw.indexOf('sus4') !== -1) intervals = PIANO_INTERVALS['sus4'];
+          else if (qualityRaw.indexOf('sus2') !== -1) intervals = PIANO_INTERVALS['sus2'];
+          else if (qualityRaw.indexOf('dim') !== -1) intervals = PIANO_INTERVALS['dim'];
+          else if (qualityRaw.indexOf('aug') !== -1) intervals = PIANO_INTERVALS['aug'];
+          else if (qualityRaw.indexOf('m') === 0) intervals = PIANO_INTERVALS['m'];
+          else if (qualityRaw.indexOf('7') !== -1) intervals = PIANO_INTERVALS['7'];
+          else intervals = PIANO_INTERVALS[''];
+        }
+        var rootMidi = 60 + rootIdx; // Octave 4
+        var notes = intervals.map(function (iv) { return rootMidi + iv; });
+        if (m[3]) {
+          var bassIdx = noteNameToIndex(m[3]);
+          if (bassIdx !== -1) {
+            notes.unshift(48 + bassIdx); // Bass octave 3
+          }
+        }
+        return notes;
+      }
+
+      function playPianoChord(chordName) {
+        if (!soundEnabled) return;
+        var midis = getPianoMidiNotes(chordName);
+        if (!midis || !midis.length) return;
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+
+        var now = ctx.currentTime;
+        var master = ctx.createGain();
+        master.gain.setValueAtTime(0.30, now);
+
+        var filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2200, now);
+        filter.frequency.exponentialRampToValueAtTime(750, now + 1.5);
+        filter.connect(master);
+        master.connect(ctx.destination);
+
+        midis.forEach(function (midi, idx) {
+          var freq = midiToHz(midi);
+          var start = now + idx * 0.012;
+
+          var osc1 = ctx.createOscillator();
+          var osc2 = ctx.createOscillator();
+          var g = ctx.createGain();
+
+          osc1.type = 'triangle';
+          osc1.frequency.setValueAtTime(freq, start);
+          osc2.type = 'sine';
+          osc2.frequency.setValueAtTime(freq * 2, start);
+
+          var g2 = ctx.createGain();
+          g2.gain.setValueAtTime(0.18, start);
+
+          g.gain.setValueAtTime(0.0008, start);
+          g.gain.linearRampToValueAtTime(0.24, start + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0005, start + 1.75);
+
+          osc1.connect(g);
+          osc2.connect(g2);
+          g2.connect(g);
+          g.connect(filter);
+
+          osc1.start(start);
+          osc2.start(start);
+          osc1.stop(start + 1.8);
+          osc2.stop(start + 1.8);
+        });
+      }
+
+      // Standard Ukulele shapes: [G, C, E, A] (high-G re-entrant tuning MIDI: 67, 60, 64, 69)
+      var UKE_OPEN_MIDI = [67, 60, 64, 69];
+      var UKE_SHAPES = {
+        'C':    [0, 0, 0, 3],
+        'C7':   [0, 0, 0, 1],
+        'Cmaj7':[0, 0, 0, 2],
+        'Cm':   [0, 3, 3, 3],
+        'C#m':  [1, 1, 0, 4],
+        'C#':   [1, 1, 1, 4],
+        'Db':   [1, 1, 1, 4],
+        'D':    [2, 2, 2, 0],
+        'D7':   [2, 2, 2, 3],
+        'Dm':   [2, 2, 1, 0],
+        'Dm7':  [2, 2, 1, 3],
+        'Dsus4':[0, 2, 3, 0],
+        'Eb':   [0, 3, 3, 1],
+        'E':    [1, 4, 0, 2],
+        'E7':   [1, 2, 0, 2],
+        'Em':   [0, 4, 3, 2],
+        'Em7':  [0, 2, 0, 2],
+        'F':    [2, 0, 1, 0],
+        'Fmaj7':[2, 4, 1, 3],
+        'Fm':   [1, 0, 1, 3],
+        'F#':   [3, 1, 2, 1],
+        'F#m':  [2, 1, 2, 0],
+        'G':    [0, 2, 3, 2],
+        'G7':   [0, 2, 1, 2],
+        'Gmaj7':[0, 2, 2, 2],
+        'Gsus4':[0, 2, 3, 3],
+        'Gm':   [0, 2, 3, 1],
+        'G#m':  [1, 3, 4, 2],
+        'Ab':   [5, 3, 4, 3],
+        'A':    [2, 1, 0, 0],
+        'A7':   [0, 1, 0, 0],
+        'Asus2':[2, 4, 0, 0],
+        'Asus4':[2, 2, 0, 0],
+        'Am':   [2, 0, 0, 0],
+        'Am7':  [0, 0, 0, 0],
+        'Bb':   [3, 2, 1, 1],
+        'Bbm':  [3, 1, 1, 1],
+        'B':    [4, 3, 2, 2],
+        'B7':   [2, 3, 2, 2],
+        'Bm':   [4, 2, 2, 2]
+      };
+
+      function getUkeFrets(chordName) {
+        var lookup = chordName.split('/')[0].trim();
+        var frets = UKE_SHAPES[lookup];
+        if (!frets) {
+          var simple = lookup.replace(/(maj7|add9|sus4|sus2|dim|aug|7|6|9)$/, '');
+          frets = UKE_SHAPES[simple];
+        }
+        return frets || null;
+      }
+
+      function playUkuleleStrum(chordName) {
+        if (!soundEnabled) return;
+        var frets = getUkeFrets(chordName);
+        if (!frets) return;
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+
+        var now = ctx.currentTime;
+        var master = ctx.createGain();
+        master.gain.setValueAtTime(0.28, now);
+        var filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(3400, now);
+        filter.frequency.exponentialRampToValueAtTime(1400, now + 0.9);
+        filter.connect(master);
+        master.connect(ctx.destination);
+
+        for (var i = 0; i < 4; i++) {
+          var f = frets[i];
+          if (f < 0) continue;
+          var freq = midiToHz(UKE_OPEN_MIDI[i] + f);
+          var start = now + i * 0.025;
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+          g.gain.setValueAtTime(0.0008, start);
+          g.gain.linearRampToValueAtTime(0.26, start + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0005, start + 1.05);
+          osc.connect(g);
+          g.connect(filter);
+          osc.start(start);
+          osc.stop(start + 1.1);
+        }
+      }
+
+      function renderUkuleleSvg(chordName) {
+        var frets = getUkeFrets(chordName);
+        if (!frets) {
+          return '<div class="diagram-card"><div class="diagram-name">' + escapeHtml(chordName) + '</div><div style="font-size:11px;color:var(--text-muted);padding:14px 4px;">No diagram</div></div>';
+        }
+        var played = frets.filter(function (f) { return f > 0; });
+        var minFret = played.length ? Math.min.apply(null, played) : 1;
+        var maxFret = played.length ? Math.max.apply(null, played) : 4;
+        var startFret = maxFret > 4 ? minFret : 1;
+
+        var w = 74;
+        var h = 92;
+        var x0 = 16;
+        var y0 = 20;
+        var colW = 14;
+        var rowH = 14;
+
+        var svg = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-label="' + escapeHtml(chordName) + ' ukulele chord">';
+        if (startFret === 1) {
+          svg += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + colW * 3) + '" y2="' + y0 + '" stroke="currentColor" stroke-width="3"/>';
+        } else {
+          svg += '<text x="2" y="' + (y0 + 11) + '" font-size="9" font-weight="700" fill="currentColor">' + startFret + '</text>';
+          svg += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + colW * 3) + '" y2="' + y0 + '" stroke="var(--text-muted)" stroke-width="1"/>';
+        }
+        for (var r = 1; r <= 4; r++) {
+          var fy = y0 + r * rowH;
+          svg += '<line x1="' + x0 + '" y1="' + fy + '" x2="' + (x0 + colW * 3) + '" y2="' + fy + '" stroke="var(--text-muted)" stroke-width="1"/>';
+        }
+        for (var st = 0; st < 4; st++) {
+          var sx = x0 + st * colW;
+          svg += '<line x1="' + sx + '" y1="' + y0 + '" x2="' + sx + '" y2="' + (y0 + rowH * 4) + '" stroke="var(--text-muted)" stroke-width="1"/>';
+          var fv = frets[st];
+          if (fv === 0) {
+            svg += '<circle cx="' + sx + '" cy="' + (y0 - 8) + '" r="3.2" fill="none" stroke="var(--text-muted)" stroke-width="1.3"/>';
+          } else if (fv > 0) {
+            var rel = fv - startFret + 1;
+            var cy = y0 + (rel - 0.5) * rowH;
+            svg += '<circle cx="' + sx + '" cy="' + cy + '" r="4.5" fill="var(--accent)"/>';
+          }
+        }
+        svg += '</svg>';
+
+        return '<div class="diagram-card"><div class="diagram-name">' + escapeHtml(chordName) + '</div>' +
+          '<div class="diagram-notes">G C E A</div>' + svg +
+          '<button class="diagram-strum-btn" data-strum="' + escapeHtml(chordName) + '" title="Strum ' + escapeHtml(chordName) + ' on ukulele">▶ Strum</button></div>';
+      }
+
+      // Bass Guitar root-note finder: [E1=28, A1=33, D2=38, G2=43]
+      var BASS_OPEN_MIDI = [28, 33, 38, 43];
+      var BASS_OPEN_PC = [4, 9, 2, 7]; // E, A, D, G
+
+      function getBassRootInfo(chordName) {
+        var m = String(chordName || '').trim().match(/^([A-G][#b]?)(?:[^/]*)(?:\/([A-G][#b]?))?$/);
+        if (!m) return null;
+        var rootNote = m[2] || m[1]; // use slash bass note if provided
+        var pc = noteNameToIndex(rootNote);
+        if (pc === -1) return null;
+        // Prefer E or A string, lowest fret (0..6)
+        var fretE = (pc - BASS_OPEN_PC[0] + 12) % 12;
+        var fretA = (pc - BASS_OPEN_PC[1] + 12) % 12;
+        var strIdx = fretE <= 4 ? 0 : (fretA <= 4 ? 1 : (fretE < fretA ? 0 : 1));
+        var fret = strIdx === 0 ? fretE : fretA;
+        var midi = BASS_OPEN_MIDI[strIdx] + fret;
+        return { note: NOTES_SHARP[pc], stringIdx: strIdx, stringName: ['E', 'A', 'D', 'G'][strIdx], fret: fret, midi: midi };
+      }
+
+      function playBassNote(chordName) {
+        if (!soundEnabled) return;
+        var info = getBassRootInfo(chordName);
+        if (!info) return;
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+
+        var now = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var oscSub = ctx.createOscillator();
+        var filter = ctx.createBiquadFilter();
+        var g = ctx.createGain();
+
+        var freq = midiToHz(info.midi);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        oscSub.type = 'sine';
+        oscSub.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(420, now);
+        filter.frequency.exponentialRampToValueAtTime(160, now + 0.9);
+
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.45, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + 1.35);
+
+        osc.connect(filter);
+        oscSub.connect(filter);
+        filter.connect(g);
+        g.connect(ctx.destination);
+
+        osc.start(now);
+        oscSub.start(now);
+        osc.stop(now + 1.4);
+        oscSub.stop(now + 1.4);
+      }
+
+      function renderBassSvg(chordName) {
+        var info = getBassRootInfo(chordName);
+        if (!info) {
+          return '<div class="diagram-card"><div class="diagram-name">' + escapeHtml(chordName) + '</div><div style="font-size:11px;color:var(--text-muted);padding:14px 4px;">No root</div></div>';
+        }
+        var startFret = info.fret > 4 ? info.fret - 1 : 1;
+        var w = 74;
+        var h = 92;
+        var x0 = 16;
+        var y0 = 20;
+        var colW = 14;
+        var rowH = 14;
+
+        var svg = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-label="' + escapeHtml(chordName) + ' bass root">';
+        if (startFret === 1) {
+          svg += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + colW * 3) + '" y2="' + y0 + '" stroke="currentColor" stroke-width="3"/>';
+        } else {
+          svg += '<text x="2" y="' + (y0 + 11) + '" font-size="9" font-weight="700" fill="currentColor">' + startFret + '</text>';
+          svg += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + colW * 3) + '" y2="' + y0 + '" stroke="var(--text-muted)" stroke-width="1"/>';
+        }
+        for (var r = 1; r <= 4; r++) {
+          var fy = y0 + r * rowH;
+          svg += '<line x1="' + x0 + '" y1="' + fy + '" x2="' + (x0 + colW * 3) + '" y2="' + fy + '" stroke="var(--text-muted)" stroke-width="1"/>';
+        }
+        for (var st = 0; st < 4; st++) {
+          var sx = x0 + st * colW;
+          var sw = (4 - st) * 0.65;
+          svg += '<line x1="' + sx + '" y1="' + y0 + '" x2="' + sx + '" y2="' + (y0 + rowH * 4) + '" stroke="var(--text-muted)" stroke-width="' + sw.toFixed(1) + '"/>';
+          if (st === info.stringIdx) {
+            if (info.fret === 0) {
+              svg += '<circle cx="' + sx + '" cy="' + (y0 - 8) + '" r="3.6" fill="var(--accent)"/>';
+            } else {
+              var rel = info.fret - startFret + 1;
+              var cy = y0 + (rel - 0.5) * rowH;
+              svg += '<circle cx="' + sx + '" cy="' + cy + '" r="4.8" fill="var(--accent)"/>';
+            }
+          }
+        }
+        svg += '</svg>';
+
+        return '<div class="diagram-card"><div class="diagram-name">' + escapeHtml(chordName) + '</div>' +
+          '<div class="diagram-notes">' + escapeHtml(info.stringName + ' str · Fret ' + info.fret + ' (' + info.note + ')') + '</div>' + svg +
+          '<button class="diagram-strum-btn" data-strum="' + escapeHtml(chordName) + '" title="Pluck bass root ' + escapeHtml(info.note) + '">▶ Pluck Root</button></div>';
+      }
+
+      function playChordSound(chordName) {
+        if (instrument === 'piano') playPianoChord(chordName);
+        else if (instrument === 'ukulele') playUkuleleStrum(chordName);
+        else if (instrument === 'bass') playBassNote(chordName);
+        else playChordStrum(chordName);
+      }
+
+      function renderPianoSvg(chordName) {
+        var midis = getPianoMidiNotes(chordName);
+        if (!midis || !midis.length) {
+          return '<div class="diagram-card piano-card"><div class="diagram-name">' + escapeHtml(chordName) + '</div><div style="font-size:11px;color:var(--text-muted);padding:14px 4px;">No voicing</div></div>';
+        }
+        var activePitchClasses = {};
+        var noteLabels = [];
+        var seenLabel = {};
+        midis.forEach(function (m) {
+          var pc = m % 12;
+          activePitchClasses[pc] = true;
+          var nm = NOTES_SHARP[pc];
+          if (!seenLabel[nm]) {
+            seenLabel[nm] = true;
+            noteLabels.push(nm);
+          }
+        });
+
+        // 2 octaves: 14 white keys (C..B x2)
+        var whiteOrder = [0, 2, 4, 5, 7, 9, 11];
+        var blackAfter = { 0: 1, 2: 3, 5: 6, 7: 8, 9: 10 }; // semitone offset
+        var kw = 14;
+        var kh = 54;
+        var bw = 9;
+        var bh = 33;
+        var totalW = kw * 14;
+
+        var svg = '<svg width="' + totalW + '" height="' + kh + '" viewBox="0 0 ' + totalW + ' ' + kh + '" aria-label="' + escapeHtml(chordName) + ' piano chord">';
+        // White keys
+        for (var o = 0; o < 2; o++) {
+          for (var i = 0; i < 7; i++) {
+            var pc = whiteOrder[i];
+            var x = (o * 7 + i) * kw;
+            var isHit = Boolean(activePitchClasses[pc]);
+            var fill = isHit ? 'var(--accent)' : '#f8fafc';
+            svg += '<rect x="' + x + '" y="0" width="' + (kw - 1) + '" height="' + kh + '" rx="2" fill="' + fill + '" stroke="#334155" stroke-width="0.8"/>';
+          }
+        }
+        // Black keys
+        for (var o2 = 0; o2 < 2; o2++) {
+          for (var j = 0; j < 7; j++) {
+            var wpc = whiteOrder[j];
+            if (blackAfter[wpc] === undefined) continue;
+            var bpc = blackAfter[wpc];
+            var bx = (o2 * 7 + j + 1) * kw - (bw / 2) - 0.5;
+            var bHit = Boolean(activePitchClasses[bpc]);
+            var bFill = bHit ? 'var(--accent)' : '#0f172a';
+            svg += '<rect x="' + bx + '" y="0" width="' + bw + '" height="' + bh + '" rx="1.5" fill="' + bFill + '" stroke="#0f172a" stroke-width="0.8"/>';
+          }
+        }
+        svg += '</svg>';
+
+        return '<div class="diagram-card piano-card">' +
+          '<div class="diagram-name">' + escapeHtml(chordName) + '</div>' +
+          '<div class="diagram-notes">' + escapeHtml(noteLabels.join(' · ')) + '</div>' +
+          svg +
+          '<button class="diagram-strum-btn" data-strum="' + escapeHtml(chordName) + '" title="Play ' + escapeHtml(chordName) + ' on piano">▶ Play Keys</button>' +
+        '</div>';
+      }
+
+      function renderActiveDiagram(chordName) {
+        if (instrument === 'piano') return renderPianoSvg(chordName);
+        if (instrument === 'ukulele') return renderUkuleleSvg(chordName);
+        if (instrument === 'bass') return renderBassSvg(chordName);
+        return renderChordSvg(chordName);
+      }
+
+      function stopSampleProgression() {
+        if (sampleProgTimer) {
+          clearInterval(sampleProgTimer);
+          sampleProgTimer = null;
+        }
+      }
+
+      function playSampleProgression() {
+        var song = getSelectedSong();
+        if (!song) return;
+        var chords = extractUniqueChords(song.body || '', transposeOffset);
+        if (!chords.length) {
+          showToast('No chords in this song to sample');
+          return;
+        }
+        if (!soundEnabled) {
+          showToast('Silent Live Mode — tap Speaker icon to hear audio');
+        }
+        stopSampleProgression();
+        var i = 0;
+        var stepMs = Math.max(700, Math.round((60000 / Math.max(60, song.bpm || 90)) * 2));
+        var playOne = function () {
+          var c = chords[i];
+          selectedDiagramChord = c;
+          renderSongSheet();
+          playChordSound(c);
+          showToast((instrument === 'piano' ? 'Playing: ' : 'Strumming: ') + c);
+          i++;
+          if (i >= chords.length) {
+            stopSampleProgression();
+          }
+        };
+        playOne();
+        if (chords.length > 1) {
+          sampleProgTimer = setInterval(playOne, stepMs);
+        }
+      }
+
+      function updateSoundBtnUI() {
+        soundToggleBtn.classList.toggle('active', soundEnabled);
+        soundToggleBtn.title = soundEnabled
+          ? 'Audio ON — Click to mute for live playing'
+          : 'Audio Muted (Live Mode) — Click to unmute';
+        soundIcon.innerHTML = soundEnabled
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+      }
+
+      function playMetronomeClick(isAccent) {
+        if (!soundEnabled) return;
+        var ctx = ensureAudioCtx();
+        if (!ctx) return;
+        var now = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isAccent ? 1200 : 820, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(isAccent ? 0.25 : 0.14, now + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + 0.065);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      }
+
+      function startMetronome() {
+        stopMetronome();
+        var song = getSelectedSong();
+        var bpm = Math.min(220, Math.max(40, (song && song.bpm) ? Number(song.bpm) : 90));
+        var intervalMs = Math.round(60000 / bpm);
+        metronomeOn = true;
+        metronomeBeat = 0;
+        metronomeBtn.classList.add('active');
+        metronomeLabel.textContent = bpm + ' BPM';
+
+        var tick = function () {
+          var isAccent = (metronomeBeat % 4) === 0;
+          playMetronomeClick(isAccent);
+          beatDot.classList.remove('pulse', 'accent');
+          void beatDot.offsetWidth;
+          beatDot.classList.add(isAccent ? 'accent' : 'pulse');
+          setTimeout(function () {
+            beatDot.classList.remove('pulse', 'accent');
+          }, 120);
+          metronomeBeat++;
+        };
+        tick();
+        metronomeTimer = setInterval(tick, intervalMs);
+      }
+
+      function stopMetronome() {
+        metronomeOn = false;
+        if (metronomeTimer) {
+          clearInterval(metronomeTimer);
+          metronomeTimer = null;
+        }
+        metronomeBtn.classList.remove('active');
+        metronomeLabel.textContent = 'Beat';
+        beatDot.classList.remove('pulse', 'accent');
+      }
+
+      function toggleMetronome() {
+        if (metronomeOn) stopMetronome();
+        else startMetronome();
+      }
+
+      // Mic Strum-Follow (RMS onset detection — 100% local, zero data leaves device)
+      function updateMicThresholdUI() {
+        micSensReadout.textContent = micThreshold.toFixed(2);
+        var pct = Math.min(100, Math.max(2, (micThreshold / 0.16) * 100));
+        micThresholdMark.style.left = pct.toFixed(1) + '%';
+      }
+
+      function stopMicFollow() {
+        micActive = false;
+        if (micRafId !== null) {
+          cancelAnimationFrame(micRafId);
+          micRafId = null;
+        }
+        if (micStream) {
+          micStream.getTracks().forEach(function (t) { t.stop(); });
+          micStream = null;
+        }
+        micAnalyser = null;
+        micFollowBtn.classList.remove('active');
+        micHud.classList.remove('show');
+        micMeterFill.style.width = '0%';
+        micMeterFill.classList.remove('hit');
+        micDot.classList.remove('live');
+      }
+
+      function startMicFollow() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Mic not supported in this browser (requires HTTPS/localhost)');
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } })
+          .then(function (stream) {
+            var ctx = ensureAudioCtx();
+            if (!ctx) {
+              stream.getTracks().forEach(function (t) { t.stop(); });
+              showToast('Web Audio API unavailable');
+              return;
+            }
+            micStream = stream;
+            var source = ctx.createMediaStreamSource(stream);
+            micAnalyser = ctx.createAnalyser();
+            micAnalyser.fftSize = 1024;
+            source.connect(micAnalyser);
+
+            micActive = true;
+            micLastStrumAt = 0;
+            micFollowBtn.classList.add('active');
+            micHud.classList.add('show');
+            micDot.classList.add('live');
+            micStatusText.textContent = 'Strum to scroll...';
+            updateMicThresholdUI();
+            if (!wakeLockUserOn) requestWakeLock();
+            showToast('Mic Strum-Follow ON — strum your guitar');
+
+            var buf = new Float32Array(micAnalyser.fftSize);
+            function micLoop() {
+              if (!micActive || !micAnalyser) return;
+              micAnalyser.getFloatTimeDomainData(buf);
+              var sum = 0;
+              for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+              var rms = Math.sqrt(sum / buf.length);
+
+              var levelPct = Math.min(100, (rms / 0.16) * 100);
+              micMeterFill.style.width = levelPct.toFixed(1) + '%';
+
+              var now = performance.now();
+              if (rms >= micThreshold) {
+                micLastStrumAt = now;
+                micMeterFill.classList.add('hit');
+                micStatusText.textContent = 'Strum detected — Scrolling';
+                if (!isScrolling) startAutoScroll();
+              } else {
+                micMeterFill.classList.remove('hit');
+                if (micLastStrumAt > 0 && now - micLastStrumAt > 1300) {
+                  micStatusText.textContent = 'Paused (silence)';
+                  if (isScrolling) stopAutoScroll();
+                } else if (micLastStrumAt === 0) {
+                  micStatusText.textContent = 'Strum to scroll...';
+                }
+              }
+              micRafId = requestAnimationFrame(micLoop);
+            }
+            micRafId = requestAnimationFrame(micLoop);
+          })
+          .catch(function (err) {
+            var msg = (err && err.name === 'NotAllowedError')
+              ? 'Microphone permission denied'
+              : 'Could not access microphone (needs HTTPS or localhost)';
+            showToast(msg);
+          });
+      }
+
+      function toggleMicFollow() {
+        if (micActive) stopMicFollow();
+        else startMicFollow();
+      }
+
+      // Screen Wake Lock (keeps phone screen awake while playing)
+      function requestWakeLock() {
+        if (!('navigator' in window) || !navigator.wakeLock || !navigator.wakeLock.request) {
+          wakeLockBtn.classList.toggle('active', wakeLockUserOn);
+          return;
+        }
+        navigator.wakeLock.request('screen').then(function (lock) {
+          wakeLockObj = lock;
+          wakeLockBtn.classList.add('active');
+          lock.addEventListener('release', function () {
+            wakeLockObj = null;
+            if (!wakeLockUserOn) wakeLockBtn.classList.remove('active');
+          });
+        }).catch(function () {
+          wakeLockBtn.classList.remove('active');
+        });
+      }
+
+      function releaseWakeLock() {
+        if (wakeLockObj && wakeLockObj.release) {
+          wakeLockObj.release().catch(function () {});
+          wakeLockObj = null;
+        }
+        wakeLockBtn.classList.remove('active');
+      }
+
+      // Render crisp inline SVG guitar chord diagram
+      function renderChordSvg(chordName) {
+        var lookup = chordName.split('/')[0].trim();
+        var frets = CHORD_SHAPES[lookup];
+        if (!frets) {
+          // Fallback strip 7/maj7/sus4/add9 if needed
+          var simple = lookup.replace(/(maj7|add9|sus4|sus2|dim|aug|7|6|9)$/, '');
+          frets = CHORD_SHAPES[simple];
+        }
+        if (!frets) {
+          return '<div class="diagram-card"><div class="diagram-name">' + escapeHtml(chordName) + '</div><div style="font-size:11px;color:var(--text-muted);padding:14px 4px;">No diagram</div></div>';
+        }
+
+        var played = frets.filter(function (f) { return f > 0; });
+        var minFret = played.length ? Math.min.apply(null, played) : 1;
+        var maxFret = played.length ? Math.max.apply(null, played) : 4;
+        var startFret = maxFret > 4 ? minFret : 1;
+
+        var w = 80;
+        var h = 92;
+        var x0 = 14;
+        var y0 = 20;
+        var colW = 10.4;
+        var rowH = 14;
+
+        var svg = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-label="' + escapeHtml(chordName) + ' chord diagram">';
+
+        // Nut or fret indicator
+        if (startFret === 1) {
+          svg += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + colW * 5) + '" y2="' + y0 + '" stroke="currentColor" stroke-width="3"/>';
+        } else {
+          svg += '<text x="2" y="' + (y0 + 11) + '" font-size="9" font-weight="700" fill="currentColor">' + startFret + '</text>';
+          svg += '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + (x0 + colW * 5) + '" y2="' + y0 + '" stroke="var(--text-muted)" stroke-width="1"/>';
+        }
+
+        // Frets (horizontal)
+        for (var r = 1; r <= 4; r++) {
+          var fy = y0 + r * rowH;
+          svg += '<line x1="' + x0 + '" y1="' + fy + '" x2="' + (x0 + colW * 5) + '" y2="' + fy + '" stroke="var(--text-muted)" stroke-width="1"/>';
+        }
+
+        // Strings (vertical)
+        for (var s = 0; s < 6; s++) {
+          var sx = x0 + s * colW;
+          svg += '<line x1="' + sx + '" y1="' + y0 + '" x2="' + sx + '" y2="' + (y0 + rowH * 4) + '" stroke="var(--text-muted)" stroke-width="1"/>';
+          var fv = frets[s];
+          if (fv === -1) {
+            svg += '<text x="' + sx + '" y="' + (y0 - 6) + '" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)">×</text>';
+          } else if (fv === 0) {
+            svg += '<circle cx="' + sx + '" cy="' + (y0 - 8) + '" r="3.2" fill="none" stroke="var(--text-muted)" stroke-width="1.3"/>';
+          } else {
+            var rel = fv - startFret + 1;
+            var cy = y0 + (rel - 0.5) * rowH;
+            svg += '<circle cx="' + sx + '" cy="' + cy + '" r="4.3" fill="var(--accent)"/>';
+          }
+        }
+        svg += '</svg>';
+
+        return '<div class="diagram-card"><div class="diagram-name">' + escapeHtml(chordName) + '</div>' + svg +
+          '<button class="diagram-strum-btn" data-strum="' + escapeHtml(chordName) + '" title="Hear ' + escapeHtml(chordName) + ' chord">▶ Strum</button></div>';
+      }
+
+      // Filtering helpers
+      function getFilteredSongs() {
+        var q = searchQuery.trim().toLowerCase();
+        return songs.filter(function (s) {
+          if (activeFilter === 'Setlist' && !s.favorite) return false;
+          if (activeFilter !== 'All' && activeFilter !== 'Setlist' && s.category !== activeFilter) return false;
+          if (q) {
+            var hay = (s.title + ' ' + s.artist + ' ' + s.key + ' ' + s.category).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function getSelectedSong() {
+        return songs.find(function (s) { return s.id === selectedSongId; }) || null;
+      }
+
+      // Render filters
+      function renderFilters() {
+        var filters = ['All', 'Setlist', 'Folk', 'Ballad', 'Practice', 'Custom'];
+        filterRow.innerHTML = filters.map(function (f) {
+          var cls = 'chip' + (activeFilter === f ? ' active' : '');
+          var label = f === 'Setlist' ? '★ Setlist' : f;
+          return '<button class="' + cls + '" data-filter="' + escapeHtml(f) + '">' + escapeHtml(label) + '</button>';
+        }).join('');
+      }
+
+      // Render song list
+      function renderSongList() {
+        var list = getFilteredSongs();
+        songCountText.textContent = list.length + (list.length === 1 ? ' song' : ' songs');
+        if (!list.length) {
+          songList.innerHTML = '<div class="empty-state">No songs match.<br/>Try another filter or click <strong>+ Add / Update</strong>.</div>';
+          return;
+        }
+        songList.innerHTML = list.map(function (s) {
+          var sel = s.id === selectedSongId ? ' selected' : '';
+          var favCls = s.favorite ? ' on' : '';
+          return '<div class="song-item' + sel + '" data-id="' + escapeHtml(s.id) + '">' +
+            '<div class="song-item-main">' +
+              '<div class="song-item-title">' + escapeHtml(s.title) + '</div>' +
+              '<div class="song-item-meta">' + escapeHtml(s.artist) + ' · Key ' + escapeHtml(s.key) + ' · ' + escapeHtml(s.bpm || 90) + ' BPM</div>' +
+            '</div>' +
+            '<button class="fav-btn' + favCls + '" data-fav="' + escapeHtml(s.id) + '" title="Toggle Setlist Star" aria-label="Favorite">' +
+              (s.favorite ? '★' : '☆') +
+            '</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      // Render active song sheet
+      function renderSongSheet() {
+        var song = getSelectedSong();
+        if (!song) {
+          songSheet.innerHTML = '<div class="empty-state">Select a song from the list or add a new one.</div>';
+          return;
+        }
+
+        var currentKey = transposeChord(song.key || 'G', transposeOffset);
+        var uniqueChords = extractUniqueChords(song.body || '', transposeOffset);
+
+        var chordPillsHtml = uniqueChords.map(function (c) {
+          var active = selectedDiagramChord === c ? ' active' : '';
+          return '<button class="chord-pill' + active + '" data-diagram="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+        }).join('');
+
+        var diagramHtml = '';
+        if (selectedDiagramChord === '__ALL__') {
+          diagramHtml = '<div class="diagram-drawer">' + uniqueChords.map(renderActiveDiagram).join('') + '</div>';
+        } else if (selectedDiagramChord) {
+          diagramHtml = '<div class="diagram-drawer">' + renderActiveDiagram(selectedDiagramChord) + '</div>';
+        }
+
+        var lines = (song.body || '').split(/\r?\n/);
+        var bodyHtml = lines.map(function (line) {
+          var trimmed = line.trim();
+          if (!trimmed) return '<div style="height:10px;"></div>';
+          if (trimmed.charAt(0) === '{' && trimmed.charAt(trimmed.length - 1) === '}') {
+            return '<div class="section-heading">' + escapeHtml(trimmed.slice(1, -1)) + '</div>';
+          }
+          if (trimmed.charAt(0) === '#') {
+            return '<div class="comment-row">' + escapeHtml(trimmed.slice(1).trim()) + '</div>';
+          }
+          var parsed = parseLineToPairs(line, transposeOffset);
+          if (!parsed.hasChords) {
+            return '<div class="chord-line-group"><div class="lyric-row">' + escapeHtml(parsed.lyricText) + '</div></div>';
+          }
+          return '<div class="chord-line-group">' +
+            '<div class="chord-row">' + parsed.chordHtml + '</div>' +
+            (parsed.lyricText.trim() ? '<div class="lyric-row">' + escapeHtml(parsed.lyricText) + '</div>' : '') +
+          '</div>';
+        }).join('');
+
+        var capoBadge = song.capo > 0 ? '<span class="badge">Capo ' + song.capo + '</span>' : '';
+        var nextSong = getAdjacentSong(1);
+        var endMsg = nextSong
+          ? 'End of <strong>' + escapeHtml(song.title) + '</strong> · Next up: <strong>' + escapeHtml(nextSong.title) + '</strong>'
+          : 'End of <strong>' + escapeHtml(song.title) + '</strong> · Last song in current list';
+
+        songSheet.innerHTML =
+          '<div class="song-header">' +
+            '<div>' +
+              '<h1 class="song-title">' + escapeHtml(song.title) + '</h1>' +
+              '<p class="song-subtitle">' + escapeHtml(song.artist) + '</p>' +
+              '<div class="song-badges">' +
+                '<span class="badge key-badge">Key: ' + escapeHtml(currentKey) + (transposeOffset ? ' (orig ' + escapeHtml(song.key) + ')' : '') + '</span>' +
+                '<span class="badge">' + escapeHtml(song.category) + '</span>' +
+                '<span class="badge">' + escapeHtml(song.bpm || 90) + ' BPM</span>' +
+                capoBadge +
+              '</div>' +
+            '</div>' +
+            '<div class="song-header-actions">' +
+              '<button id="editCurrentSongBtn">Edit</button>' +
+              '<button class="danger" id="deleteCurrentSongBtn">Delete</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="chords-strip">' +
+            '<div class="chords-strip-label">' +
+              '<span>Chords in this song (' + (instrument === 'piano' ? 'Piano Keys' : instrument === 'ukulele' ? 'Ukulele GCEA' : instrument === 'bass' ? 'Bass Root' : 'Guitar Fingering') + ')</span>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+                '<div class="inst-toggle" role="group" aria-label="Instrument mode">' +
+                  '<button class="inst-btn' + (instrument === 'guitar' ? ' active' : '') + '" data-inst="guitar">Guitar</button>' +
+                  '<button class="inst-btn' + (instrument === 'piano' ? ' active' : '') + '" data-inst="piano">Piano</button>' +
+                  '<button class="inst-btn' + (instrument === 'ukulele' ? ' active' : '') + '" data-inst="ukulele">Ukulele</button>' +
+                  '<button class="inst-btn' + (instrument === 'bass' ? ' active' : '') + '" data-inst="bass">Bass</button>' +
+                '</div>' +
+                '<button id="sampleChordsBtn" style="padding:3px 8px;font-size:11px;" title="Play all chords in this song">▶ Sample</button>' +
+                '<button id="toggleAllDiagramsBtn" style="padding:3px 8px;font-size:11px;">' + (selectedDiagramChord === '__ALL__' ? 'Hide' : 'Show All') + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="chord-pills">' + (chordPillsHtml || '<span style="font-size:12px;color:var(--text-muted);">No bracket chords detected yet</span>') + '</div>' +
+            diagramHtml +
+          '</div>' +
+          '<div class="sheet-body" id="sheetBody" style="font-size:' + fontSize + 'px;">' + bodyHtml + '</div>' +
+          '<div class="sheet-end-spacer">' + endMsg + '</div>';
+
+        // Re-bind dynamic header buttons
+        var editBtn = document.getElementById('editCurrentSongBtn');
+        var delBtn = document.getElementById('deleteCurrentSongBtn');
+        var allDiagBtn = document.getElementById('toggleAllDiagramsBtn');
+        if (editBtn) editBtn.addEventListener('click', function () { openModal('editor', song.id); });
+        if (delBtn) delBtn.addEventListener('click', function () { deleteSong(song.id); });
+        var sampleBtn = document.getElementById('sampleChordsBtn');
+        if (sampleBtn) {
+          sampleBtn.addEventListener('click', playSampleProgression);
+        }
+        if (allDiagBtn) {
+          allDiagBtn.addEventListener('click', function () {
+            selectedDiagramChord = selectedDiagramChord === '__ALL__' ? null : '__ALL__';
+            renderSongSheet();
+          });
+        }
+
+        transposeReadout.textContent = (transposeOffset > 0 ? '+' : '') + transposeOffset;
+        updateProgressBar();
+      }
+
+      // Select song
+      function selectSong(id, autoStartScroll) {
+        var wasMetroOn = metronomeOn;
+        stopSampleProgression();
+        cancelAutoNextCountdown();
+        stopAutoScroll();
+        selectedSongId = id;
+        transposeOffset = 0;
+        selectedDiagramChord = null;
+        var song = getSelectedSong();
+        if (song && song.scrollSpeed) {
+          autoScrollSpeed = Math.min(120, Math.max(8, Number(song.scrollSpeed) || 28));
+          speedSlider.value = String(autoScrollSpeed);
+          speedReadout.textContent = autoScrollSpeed + 'px';
+        }
+        viewerScroll.scrollTop = 0;
+        renderSongList();
+        renderSongSheet();
+        sidebar.classList.remove('open');
+        if (wasMetroOn) {
+          startMetronome();
+        }
+        if (autoStartScroll) {
+          startAutoScroll();
+        }
+      }
+
+      function getAdjacentSong(dir) {
+        var list = getFilteredSongs();
+        if (!list.length) return null;
+        var idx = list.findIndex(function (s) { return s.id === selectedSongId; });
+        if (idx === -1) return list[0];
+        var nextIdx = idx + dir;
+        if (nextIdx < 0) return list[list.length - 1];
+        if (nextIdx >= list.length) return null;
+        return list[nextIdx];
+      }
+
+      // Auto-Scroll engine (smooth requestAnimationFrame)
+      function updateScrollBtnUI() {
+        if (isScrolling) {
+          playBtnText.textContent = 'Pause';
+          playIcon.innerHTML = '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+        } else {
+          playBtnText.textContent = 'Auto-Scroll';
+          playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        }
+      }
+
+      function updateProgressBar() {
+        var max = viewerScroll.scrollHeight - viewerScroll.clientHeight;
+        if (max <= 0) {
+          progressFill.style.width = '100%';
+          return;
+        }
+        var pct = Math.min(100, Math.max(0, (viewerScroll.scrollTop / max) * 100));
+        progressFill.style.width = pct.toFixed(1) + '%';
+      }
+
+      function startAutoScroll() {
+        cancelAutoNextCountdown();
+        if (isScrolling) return;
+        isScrolling = true;
+        if (!wakeLockUserOn) requestWakeLock();
+        lastFrameTime = performance.now();
+        scrollRemainder = 0;
+        updateScrollBtnUI();
+
+        function step(now) {
+          if (!isScrolling) return;
+          var dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+          lastFrameTime = now;
+
+          var maxScroll = viewerScroll.scrollHeight - viewerScroll.clientHeight;
+          if (viewerScroll.scrollTop >= maxScroll - 2) {
+            stopAutoScroll();
+            progressFill.style.width = '100%';
+            if (autoNextEnabled) {
+              triggerAutoNextCountdown();
+            } else {
+              showToast('Reached end of song');
+            }
+            return;
+          }
+
+          scrollRemainder += autoScrollSpeed * dt;
+          if (scrollRemainder >= 1) {
+            var px = Math.floor(scrollRemainder);
+            viewerScroll.scrollTop += px;
+            scrollRemainder -= px;
+          }
+          updateProgressBar();
+          rafId = requestAnimationFrame(step);
+        }
+        rafId = requestAnimationFrame(step);
+      }
+
+      function stopAutoScroll() {
+        isScrolling = false;
+        if (!wakeLockUserOn) releaseWakeLock();
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        updateScrollBtnUI();
+      }
+
+      function toggleAutoScroll() {
+        if (isScrolling) stopAutoScroll();
+        else startAutoScroll();
+      }
+
+      function triggerAutoNextCountdown() {
+        var nextSong = getAdjacentSong(1);
+        if (!nextSong) {
+          showToast('Finished last song in list');
+          return;
+        }
+        autoNextSeconds = 5;
+        autoNextBanner.classList.add('show');
+        autoNextText.textContent = 'Next: ' + nextSong.title + ' in ' + autoNextSeconds + 's...';
+        clearInterval(autoNextTimer);
+        autoNextTimer = setInterval(function () {
+          autoNextSeconds -= 1;
+          if (autoNextSeconds <= 0) {
+            cancelAutoNextCountdown();
+            selectSong(nextSong.id, true);
+            showToast('Playing: ' + nextSong.title);
+          } else {
+            autoNextText.textContent = 'Next: ' + nextSong.title + ' in ' + autoNextSeconds + 's...';
+          }
+        }, 1000);
+      }
+
+      function cancelAutoNextCountdown() {
+        clearInterval(autoNextTimer);
+        autoNextTimer = null;
+        autoNextBanner.classList.remove('show');
+      }
+
+      // CRUD & Modal
+      function openModal(tab, songIdToEdit) {
+        activeModalTab = tab || 'editor';
+        editingSongId = songIdToEdit || null;
+        switchModalTab(activeModalTab);
+
+        if (editingSongId) {
+          var s = songs.find(function (x) { return x.id === editingSongId; });
+          if (s) {
+            document.getElementById('modalTitle').textContent = 'Edit Song';
+            document.getElementById('fTitle').value = s.title || '';
+            document.getElementById('fArtist').value = s.artist || '';
+            document.getElementById('fKey').value = s.key || 'G';
+            document.getElementById('fCategory').value = s.category || 'Custom';
+            document.getElementById('fBpm').value = s.bpm || 90;
+            document.getElementById('fCapo').value = s.capo || 0;
+            document.getElementById('fScrollSpeed').value = s.scrollSpeed || 28;
+            document.getElementById('fBody').value = s.body || '';
+          }
+        } else {
+          document.getElementById('modalTitle').textContent = 'Add or Update Songs';
+          document.getElementById('fTitle').value = '';
+          document.getElementById('fArtist').value = '';
+          document.getElementById('fKey').value = 'G';
+          document.getElementById('fCategory').value = 'Custom';
+          document.getElementById('fBpm').value = 90;
+          document.getElementById('fCapo').value = 0;
+          document.getElementById('fScrollSpeed').value = 28;
+          document.getElementById('fBody').value = '';
+        }
+        songModalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        songModalBackdrop.classList.remove('open');
+        editingSongId = null;
+      }
+
+      function switchModalTab(tab) {
+        activeModalTab = tab;
+        var tabs = document.querySelectorAll('#modalTabs .tab-btn');
+        tabs.forEach(function (b) {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        document.getElementById('tab-editor').style.display = tab === 'editor' ? 'flex' : 'none';
+        document.getElementById('tab-import').style.display = tab === 'import' ? 'flex' : 'none';
+        document.getElementById('tab-backup').style.display = tab === 'backup' ? 'flex' : 'none';
+        editorFoot.style.display = tab === 'editor' ? 'flex' : 'none';
+      }
+
+      function saveEditorSong() {
+        var title = document.getElementById('fTitle').value.trim();
+        var body = document.getElementById('fBody').value.trim();
+        if (!title) {
+          showToast('Please enter a song title');
+          return;
+        }
+        if (!body) {
+          showToast('Please enter lyrics and chords');
+          return;
+        }
+        var payload = {
+          id: editingSongId || ('song-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
+          title: title,
+          artist: document.getElementById('fArtist').value.trim() || 'Unknown',
+          key: document.getElementById('fKey').value,
+          category: document.getElementById('fCategory').value,
+          bpm: Number(document.getElementById('fBpm').value) || 90,
+          capo: Number(document.getElementById('fCapo').value) || 0,
+          scrollSpeed: Number(document.getElementById('fScrollSpeed').value) || 28,
+          body: body,
+          favorite: false
+        };
+
+        if (editingSongId) {
+          var idx = songs.findIndex(function (x) { return x.id === editingSongId; });
+          if (idx !== -1) {
+            payload.favorite = Boolean(songs[idx].favorite);
+            songs[idx] = payload;
+          }
+          showToast('Updated "' + title + '"');
+        } else {
+          songs.unshift(payload);
+          showToast('Added "' + title + '" offline');
+        }
+        saveSongs(true);
+        closeModal();
+        selectSong(payload.id, false);
+      }
+
+      function deleteSong(id) {
+        if (songs.length <= 1) {
+          showToast('Keep at least 1 song in library');
+          return;
+        }
+        var target = songs.find(function (x) { return x.id === id; });
+        songs = songs.filter(function (x) { return x.id !== id; });
+        saveSongs(true);
+        if (selectedSongId === id) {
+          selectedSongId = songs[0].id;
+        }
+        renderSongList();
+        renderSongSheet();
+        showToast('Removed "' + (target ? target.title : 'song') + '"');
+      }
+
+      // Import JSON or simple ChordPro text
+      function parseImportedSongs(rawText) {
+        var trimmed = rawText.trim();
+        if (!trimmed) throw new Error('Nothing to import');
+
+        if (trimmed.charAt(0) === '[' || trimmed.charAt(0) === '{' && trimmed.indexOf('"title"') !== -1) {
+          var data = JSON.parse(trimmed);
+          var arr = Array.isArray(data) ? data : [data];
+          return arr.filter(function (item) {
+            return item && typeof item.title === 'string' && typeof item.body === 'string';
+          }).map(function (item, idx) {
+            return {
+              id: item.id || ('imp-' + Date.now() + '-' + idx),
+              title: item.title.trim(),
+              artist: (item.artist || 'Imported').trim(),
+              key: item.key || 'G',
+              category: item.category || 'Custom',
+              bpm: Number(item.bpm) || 90,
+              capo: Number(item.capo) || 0,
+              scrollSpeed: Number(item.scrollSpeed) || 28,
+              favorite: Boolean(item.favorite),
+              body: item.body
+            };
+          });
+        }
+
+        // Plain ChordPro / text song import
+        var titleMatch = trimmed.match(/\{title:\s*([^}]+)\}/i);
+        var artistMatch = trimmed.match(/\{artist:\s*([^}]+)\}/i);
+        var keyMatch = trimmed.match(/\{key:\s*([^}]+)\}/i);
+        return [{
+          id: 'cho-' + Date.now(),
+          title: titleMatch ? titleMatch[1].trim() : 'Imported Song ' + new Date().toLocaleTimeString(),
+          artist: artistMatch ? artistMatch[1].trim() : 'ChordPro Import',
+          key: keyMatch ? keyMatch[1].trim() : 'G',
+          category: 'Custom',
+          bpm: 90,
+          capo: 0,
+          scrollSpeed: 26,
+          favorite: false,
+          body: trimmed
+        }];
+      }
+
+      function applyImport(replaceAll) {
+        var txt = document.getElementById('importTextArea').value;
+        try {
+          var imported = parseImportedSongs(txt);
+          if (!imported.length) {
+            showToast('No valid songs found');
+            return;
+          }
+          if (replaceAll) {
+            songs = imported;
+            showToast('Replaced library with ' + imported.length + ' song(s)');
+          } else {
+            var added = 0;
+            var updated = 0;
+            imported.forEach(function (imp) {
+              var existingIdx = songs.findIndex(function (s) {
+                return s.id === imp.id || (s.title.toLowerCase() === imp.title.toLowerCase() && s.artist.toLowerCase() === imp.artist.toLowerCase());
+              });
+              if (existingIdx !== -1) {
+                songs[existingIdx] = imp;
+                updated++;
+              } else {
+                songs.unshift(imp);
+                added++;
+              }
+            });
+            showToast('Merged: +' + added + ' new, ' + updated + ' updated');
+          }
+          saveSongs(true);
+          document.getElementById('importTextArea').value = '';
+          closeModal();
+          selectSong(songs[0].id, false);
+        } catch (err) {
+          showToast('Invalid format — use JSON array or ChordPro text');
+        }
+      }
+
+      function copyToClipboardFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Songbook JSON copied!');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Songbook JSON copied!');
+        } catch (e) {
+          showToast('Could not copy automatically');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Wire events
+      document.getElementById('mobileMenuBtn').addEventListener('click', function () {
+        sidebar.classList.toggle('open');
+      });
+
+      document.getElementById('openAddBtn').addEventListener('click', function () {
+        openModal('editor', null);
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('cancelEditorBtn').addEventListener('click', closeModal);
+      document.getElementById('saveSongBtn').addEventListener('click', saveEditorSong);
+
+      songModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === songModalBackdrop) closeModal();
+      });
+
+      document.getElementById('modalTabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-tab]');
+        if (btn) switchModalTab(btn.dataset.tab);
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          document.getElementById('importTextArea').value = String(ev.target.result || '');
+          showToast('Loaded ' + file.name + ' — click Merge or Replace');
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('importMergeBtn').addEventListener('click', function () { applyImport(false); });
+      document.getElementById('importReplaceBtn').addEventListener('click', function () { applyImport(true); });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', function () {
+        var json = JSON.stringify(songs, null, 2);
+        var blob = new Blob([json], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'chordstand-offline-songs.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported chordstand-offline-songs.json');
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', function () {
+        copyToClipboardFallback(JSON.stringify(songs, null, 2));
+      });
+
+      document.getElementById('resetLibraryBtn').addEventListener('click', function () {
+        songs = JSON.parse(JSON.stringify(DEFAULT_SONGS));
+        saveSongs(true);
+        closeModal();
+        selectSong(songs[0].id, false);
+        showToast('Reset to starter offline songs');
+      });
+
+      soundToggleBtn.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        updateSoundBtnUI();
+        if (!soundEnabled) {
+          stopSampleProgression();
+        }
+        showToast(soundEnabled ? 'Audio ON (Check volume before live)' : 'Silent Live Mode — visual beat only');
+      });
+
+      wakeLockBtn.addEventListener('click', function () {
+        wakeLockUserOn = !wakeLockUserOn;
+        if (wakeLockUserOn) {
+          requestWakeLock();
+          if (!navigator.wakeLock) {
+            showToast('Wake Lock not supported on this browser');
+          } else {
+            showToast('Screen will stay awake');
+          }
+        } else {
+          releaseWakeLock();
+          showToast('Screen sleep restored');
+        }
+      });
+
+      micFollowBtn.addEventListener('click', toggleMicFollow);
+      document.getElementById('micCloseBtn').addEventListener('click', stopMicFollow);
+      micSensSlider.addEventListener('input', function () {
+        micThreshold = Number(micSensSlider.value) / 100;
+        updateMicThresholdUI();
+      });
+
+      metronomeBtn.addEventListener('click', toggleMetronome);
+
+      document.getElementById('stageModeBtn').addEventListener('click', function () {
+        stageMode = !stageMode;
+        appShell.classList.toggle('stage-mode', stageMode);
+        this.classList.toggle('active', stageMode);
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', function () {
+        document.body.classList.toggle('light');
+        savePrefs();
+      });
+
+      searchInput.addEventListener('input', function () {
+        searchQuery = searchInput.value;
+        renderSongList();
+      });
+
+      filterRow.addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-filter]');
+        if (!chip) return;
+        activeFilter = chip.dataset.filter;
+        renderFilters();
+        renderSongList();
+      });
+
+      songList.addEventListener('click', function (e) {
+        var favBtn = e.target.closest('[data-fav]');
+        if (favBtn) {
+          e.stopPropagation();
+          var fid = favBtn.dataset.fav;
+          var target = songs.find(function (s) { return s.id === fid; });
+          if (target) {
+            target.favorite = !target.favorite;
+            saveSongs(false);
+            renderSongList();
+            showToast(target.favorite ? 'Added to ★ Setlist' : 'Removed from Setlist');
+          }
+          return;
+        }
+        var item = e.target.closest('[data-id]');
+        if (item) selectSong(item.dataset.id, false);
+      });
+
+      // Click chord pill or inline chord token to show SVG diagram
+      songSheet.addEventListener('click', function (e) {
+        var instBtn = e.target.closest('[data-inst]');
+        if (instBtn) {
+          var nextInst = instBtn.dataset.inst;
+          if (nextInst !== instrument) {
+            instrument = nextInst;
+            savePrefs();
+            renderSongSheet();
+            var instLabel = instrument.charAt(0).toUpperCase() + instrument.slice(1);
+            showToast('Switched to ' + instLabel + ' mode');
+          }
+          return;
+        }
+        var strumBtn = e.target.closest('[data-strum]');
+        if (strumBtn) {
+          playChordSound(strumBtn.dataset.strum);
+          return;
+        }
+        var pill = e.target.closest('[data-diagram]');
+        if (pill) {
+          var c = pill.dataset.diagram;
+          selectedDiagramChord = selectedDiagramChord === c ? null : c;
+          renderSongSheet();
+          playChordSound(c);
+          return;
+        }
+        var tok = e.target.closest('[data-chord]');
+        if (tok) {
+          var tc = tok.dataset.chord;
+          selectedDiagramChord = tc;
+          renderSongSheet();
+          playChordSound(tc);
+        }
+      });
+
+      // Player controls
+      playScrollBtn.addEventListener('click', toggleAutoScroll);
+
+      document.getElementById('prevSongBtn').addEventListener('click', function () {
+        var prev = getAdjacentSong(-1);
+        if (prev) selectSong(prev.id, isScrolling);
+      });
+
+      document.getElementById('nextSongBtn').addEventListener('click', function () {
+        var next = getAdjacentSong(1);
+        if (next) selectSong(next.id, isScrolling);
+        else showToast('Already at the last song');
+      });
+
+      speedSlider.addEventListener('input', function () {
+        autoScrollSpeed = Number(speedSlider.value);
+        speedReadout.textContent = autoScrollSpeed + 'px';
+      });
+
+      autoNextToggleBtn.addEventListener('click', function () {
+        autoNextEnabled = !autoNextEnabled;
+        autoNextState.textContent = autoNextEnabled ? 'ON' : 'OFF';
+        autoNextToggleBtn.classList.toggle('active', autoNextEnabled);
+        savePrefs();
+        showToast('Auto-Next ' + (autoNextEnabled ? 'enabled' : 'disabled'));
+      });
+
+      document.getElementById('autoNextNowBtn').addEventListener('click', function () {
+        var next = getAdjacentSong(1);
+        cancelAutoNextCountdown();
+        if (next) selectSong(next.id, true);
+      });
+
+      document.getElementById('autoNextCancelBtn').addEventListener('click', function () {
+        cancelAutoNextCountdown();
+      });
+
+      document.getElementById('transposeDownBtn').addEventListener('click', function () {
+        transposeOffset = Math.max(-11, transposeOffset - 1);
+        renderSongSheet();
+      });
+
+      document.getElementById('transposeUpBtn').addEventListener('click', function () {
+        transposeOffset = Math.min(11, transposeOffset + 1);
+        renderSongSheet();
+      });
+
+      document.getElementById('fontDownBtn').addEventListener('click', function () {
+        fontSize = Math.max(13, fontSize - 1);
+        var sb = document.getElementById('sheetBody');
+        if (sb) sb.style.fontSize = fontSize + 'px';
+        savePrefs();
+      });
+
+      document.getElementById('fontUpBtn').addEventListener('click', function () {
+        fontSize = Math.min(28, fontSize + 1);
+        var sb = document.getElementById('sheetBody');
+        if (sb) sb.style.fontSize = fontSize + 'px';
+        savePrefs();
+      });
+
+      viewerScroll.addEventListener('scroll', updateProgressBar);
+
+      // Keyboard / Bluetooth foot-pedal shortcuts
+      document.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (songModalBackdrop.classList.contains('open')) {
+          if (e.key === 'Escape') closeModal();
+          return;
+        }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          toggleAutoScroll();
+        } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') {
+          var next = getAdjacentSong(1);
+          if (next) selectSong(next.id, isScrolling);
+        } else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'p') {
+          var prev = getAdjacentSong(-1);
+          if (prev) selectSong(prev.id, isScrolling);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          autoScrollSpeed = Math.min(120, autoScrollSpeed + 4);
+          speedSlider.value = String(autoScrollSpeed);
+          speedReadout.textContent = autoScrollSpeed + 'px';
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          autoScrollSpeed = Math.max(8, autoScrollSpeed - 4);
+          speedSlider.value = String(autoScrollSpeed);
+          speedReadout.textContent = autoScrollSpeed + 'px';
+        } else if (e.key.toLowerCase() === 'f') {
+          stageMode = !stageMode;
+          appShell.classList.toggle('stage-mode', stageMode);
+          document.getElementById('stageModeBtn').classList.toggle('active', stageMode);
+        } else if (e.key.toLowerCase() === 'v') {
+          toggleMicFollow();
+        } else if (e.key.toLowerCase() === 'm') {
+          toggleMetronome();
+        } else if (e.key.toLowerCase() === 'r') {
+          viewerScroll.scrollTop = 0;
+          updateProgressBar();
+        }
+      });
+
+      // Tips, Auto Easy-Key Capo Helper & 1-Min Drill Timer
+      var tipsModalBackdrop = document.getElementById('tipsModalBackdrop');
+      var capoCurrentInfo = document.getElementById('capoCurrentInfo');
+      var capoSuggestions = document.getElementById('capoSuggestions');
+      var drillPairSelect = document.getElementById('drillPairSelect');
+      var drillPairLabel = document.getElementById('drillPairLabel');
+      var drillTimerDisplay = document.getElementById('drillTimerDisplay');
+      var drillStartBtn = document.getElementById('drillStartBtn');
+      var drillInterval = null;
+      var drillRemaining = 60;
+
+      function switchTipsTab(tab) {
+        document.querySelectorAll('#tipsModalTabs .tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.tiptab === tab);
+        });
+        document.getElementById('tiptab-capo').style.display = tab === 'capo' ? 'flex' : 'none';
+        document.getElementById('tiptab-strum').style.display = tab === 'strum' ? 'flex' : 'none';
+        document.getElementById('tiptab-drill').style.display = tab === 'drill' ? 'flex' : 'none';
+        document.getElementById('tiptab-tuner').style.display = tab === 'tuner' ? 'flex' : 'none';
+        if (tab !== 'tuner') stopTuner();
+      }
+
+      function renderCapoHelper() {
+        var song = getSelectedSong();
+        if (!song) {
+          capoCurrentInfo.textContent = 'Select a song to calculate easy capo positions.';
+          capoSuggestions.innerHTML = '';
+          return;
+        }
+        var rawKey = song.key || 'G';
+        var isMinor = rawKey.endsWith('m') && rawKey !== 'm';
+        var rootOnly = isMinor ? rawKey.slice(0, -1) : rawKey;
+        var rootIdx = noteNameToIndex(rootOnly);
+        if (rootIdx === -1) rootIdx = 7;
+
+        var easyTargets = isMinor ? ['Am', 'Em', 'Dm'] : ['G', 'C', 'D', 'A', 'E'];
+        capoCurrentInfo.innerHTML = 'Song: <strong>' + escapeHtml(song.title) + '</strong> · Original Key: <strong>' + escapeHtml(rawKey) + '</strong>. Put your capo on the fret below and play the easy shapes:';
+
+        var rows = easyTargets.map(function (shape) {
+          var sRoot = isMinor ? shape.slice(0, -1) : shape;
+          var sIdx = noteNameToIndex(sRoot);
+          var capoFret = (rootIdx - sIdx + 12) % 12;
+          var transposeDelta = -capoFret;
+          return { shape: shape, capoFret: capoFret, transposeDelta: transposeDelta };
+        }).sort(function (a, b) { return a.capoFret - b.capoFret; });
+
+        capoSuggestions.innerHTML = rows.map(function (r) {
+          var label = r.capoFret === 0 ? 'No Capo (Open)' : 'Capo Fret ' + r.capoFret;
+          return '<div class="capo-row">' +
+            '<div><strong>' + escapeHtml(label) + '</strong> → Play shapes in <strong>' + escapeHtml(r.shape) + '</strong></div>' +
+            '<button class="primary" data-apply-capo="' + r.transposeDelta + '" data-capo-fret="' + r.capoFret + '" style="padding:4px 10px;font-size:12px;">Apply</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      function stopDrillTimer() {
+        if (drillInterval) {
+          clearInterval(drillInterval);
+          drillInterval = null;
+        }
+        drillStartBtn.textContent = 'Start 60s Drill';
+      }
+
+      document.getElementById('openTipsBtn').addEventListener('click', function () {
+        renderCapoHelper();
+        switchTipsTab('capo');
+        tipsModalBackdrop.classList.add('open');
+      });
+
+      document.getElementById('closeTipsModalBtn').addEventListener('click', function () {
+        stopDrillTimer();
+        stopTuner();
+        tipsModalBackdrop.classList.remove('open');
+      });
+
+      tipsModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === tipsModalBackdrop) {
+          stopDrillTimer();
+          stopTuner();
+          tipsModalBackdrop.classList.remove('open');
+        }
+      });
+
+      document.getElementById('tipsModalTabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-tiptab]');
+        if (btn) switchTipsTab(btn.dataset.tiptab);
+      });
+
+      capoSuggestions.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-apply-capo]');
+        if (!btn) return;
+        transposeOffset = Number(btn.dataset.applyCapo) || 0;
+        var fret = Number(btn.dataset.capoFret) || 0;
+        renderSongSheet();
+        tipsModalBackdrop.classList.remove('open');
+        showToast(fret === 0 ? 'Reset to original open key' : 'Capo ' + fret + ' shapes applied!');
+      });
+
+      drillPairSelect.addEventListener('change', function () {
+        drillPairLabel.textContent = drillPairSelect.value;
+      });
+
+      drillStartBtn.addEventListener('click', function () {
+        if (drillInterval) {
+          stopDrillTimer();
+          return;
+        }
+        if (drillRemaining <= 0) drillRemaining = 60;
+        drillTimerDisplay.textContent = drillRemaining + 's';
+        drillStartBtn.textContent = 'Pause';
+        drillInterval = setInterval(function () {
+          drillRemaining -= 1;
+          if (drillRemaining <= 0) {
+            drillRemaining = 0;
+            drillTimerDisplay.textContent = 'Done!';
+            stopDrillTimer();
+            showToast('1-min drill complete! Great practice.');
+          } else {
+            drillTimerDisplay.textContent = drillRemaining + 's';
+          }
+        }, 1000);
+      });
+
+      document.getElementById('drillResetBtn').addEventListener('click', function () {
+        stopDrillTimer();
+        drillRemaining = 60;
+        drillTimerDisplay.textContent = '60s';
+      });
+
+      // Two-Line Chord Sheet -> ChordPro [G] Converter
+      function isChordToken(tok) {
+        return /^[A-G][#b]?(?:maj|min|m|dim|aug|sus|add|M)?[0-9]*(?:\/[A-G][#b]?)?$/.test(tok);
+      }
+
+      function isChordOnlyLine(line) {
+        var trimmed = line.trim();
+        if (!trimmed || trimmed.indexOf('[') !== -1 || trimmed.charAt(0) === '{' || trimmed.charAt(0) === '#') return false;
+        var tokens = trimmed.split(/\s+/);
+        if (!tokens.length) return false;
+        var valid = tokens.filter(isChordToken).length;
+        return valid >= 1 && (valid / tokens.length) >= 0.75;
+      }
+
+      function convertTwoLineSheet(text) {
+        var lines = text.split(/\r?\n/);
+        var out = [];
+        for (var i = 0; i < lines.length; i++) {
+          var curr = lines[i];
+          var next = (i + 1 < lines.length) ? lines[i + 1] : '';
+          if (isChordOnlyLine(curr) && next.trim() && !isChordOnlyLine(next) && next.trim().charAt(0) !== '{') {
+            var matches = [];
+            var re = /\S+/g;
+            var m;
+            while ((m = re.exec(curr)) !== null) {
+              matches.push({ text: m[0], idx: m.index });
+            }
+            var merged = next;
+            if (merged.length < curr.length) {
+              merged = merged + ' '.repeat(curr.length - merged.length);
+            }
+            for (var j = matches.length - 1; j >= 0; j--) {
+              var ch = matches[j];
+              merged = merged.slice(0, ch.idx) + '[' + ch.text + ']' + merged.slice(ch.idx);
+            }
+            out.push(merged.replace(/\s+$/, ''));
+            i++; // skip lyric line we just merged
+          } else if (isChordOnlyLine(curr)) {
+            out.push(curr.replace(/\S+/g, '[$&]'));
+          } else {
+            out.push(curr);
+          }
+        }
+        return out.join('\n');
+      }
+
+      document.getElementById('convertTwoLineBtn').addEventListener('click', function () {
+        var ta = document.getElementById('fBody');
+        var raw = ta.value;
+        if (!raw.trim()) {
+          showToast('Paste a song first before converting');
+          return;
+        }
+        ta.value = convertTwoLineSheet(raw);
+        showToast('Converted two-line chords to [ChordPro] format!');
+      });
+
+      // Built-in Mic Guitar Tuner (Autocorrelation pitch detection, 100% offline)
+      var tunerStream = null;
+      var tunerAnalyser = null;
+      var tunerRafId = null;
+      var tunerActive = false;
+      var tunerNoteEl = document.getElementById('tunerNote');
+      var tunerFreqEl = document.getElementById('tunerFreq');
+      var tunerNeedleEl = document.getElementById('tunerNeedle');
+
+      function autoCorrelatePitch(buf, sampleRate) {
+        var size = buf.length;
+        var rms = 0;
+        for (var i = 0; i < size; i++) rms += buf[i] * buf[i];
+        rms = Math.sqrt(rms / size);
+        if (rms < 0.015) return -1;
+
+        var r1 = 0, r2 = size - 1, thres = 0.2;
+        for (var a = 0; a < size / 2; a++) {
+          if (Math.abs(buf[a]) < thres) { r1 = a; break; }
+        }
+        for (var b = 1; b < size / 2; b++) {
+          if (Math.abs(buf[size - b]) < thres) { r2 = size - b; break; }
+        }
+        var trimmed = buf.slice(r1, r2);
+        var len = trimmed.length;
+        if (len < 16) return -1;
+
+        var c = new Float32Array(len);
+        for (var k = 0; k < len; k++) {
+          var sum = 0;
+          for (var j = 0; j < len - k; j++) sum += trimmed[j] * trimmed[j + k];
+          c[k] = sum;
+        }
+        var d = 0;
+        while (d < len - 1 && c[d] > c[d + 1]) d++;
+        var maxVal = -1, maxPos = -1;
+        for (var p = d; p < len; p++) {
+          if (c[p] > maxVal) { maxVal = c[p]; maxPos = p; }
+        }
+        if (maxPos <= 0) return -1;
+        var freq = sampleRate / maxPos;
+        if (freq < 60 || freq > 1000) return -1;
+        return freq;
+      }
+
+      function stopTuner() {
+        tunerActive = false;
+        if (tunerRafId !== null) {
+          cancelAnimationFrame(tunerRafId);
+          tunerRafId = null;
+        }
+        if (tunerStream) {
+          tunerStream.getTracks().forEach(function (t) { t.stop(); });
+          tunerStream = null;
+        }
+        tunerAnalyser = null;
+        tunerNoteEl.classList.remove('in-tune');
+        tunerNeedleEl.classList.remove('in-tune');
+      }
+
+      function startTuner() {
+        if (tunerActive) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Tuner mic not available here (requires HTTPS/localhost)');
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+          .then(function (stream) {
+            var ctx = ensureAudioCtx();
+            if (!ctx) {
+              stream.getTracks().forEach(function (t) { t.stop(); });
+              showToast('Web Audio API unavailable');
+              return;
+            }
+            tunerStream = stream;
+            var src = ctx.createMediaStreamSource(stream);
+            tunerAnalyser = ctx.createAnalyser();
+            tunerAnalyser.fftSize = 2048;
+            src.connect(tunerAnalyser);
+            tunerActive = true;
+            showToast('Tuner ON — pluck one string');
+
+            var buf = new Float32Array(tunerAnalyser.fftSize);
+            function tunerLoop() {
+              if (!tunerActive || !tunerAnalyser) return;
+              tunerAnalyser.getFloatTimeDomainData(buf);
+              var hz = autoCorrelatePitch(buf, ctx.sampleRate);
+              if (hz > 0) {
+                var midiFloat = 12 * (Math.log(hz / 440) / Math.log(2)) + 69;
+                var midiNote = Math.round(midiFloat);
+                var noteName = NOTES_SHARP[(midiNote % 12 + 12) % 12];
+                var octave = Math.floor(midiNote / 12) - 1;
+                var targetHz = 440 * Math.pow(2, (midiNote - 69) / 12);
+                var cents = Math.round(1200 * Math.log(hz / targetHz) / Math.log(2));
+                var clamped = Math.max(-50, Math.min(50, cents));
+                var inTune = Math.abs(cents) <= 5;
+
+                tunerNoteEl.textContent = noteName + octave;
+                tunerNoteEl.classList.toggle('in-tune', inTune);
+                tunerFreqEl.textContent = hz.toFixed(1) + ' Hz · ' + (cents > 0 ? '+' : '') + cents + ' cents';
+                tunerNeedleEl.style.left = (50 + clamped) + '%';
+                tunerNeedleEl.classList.toggle('in-tune', inTune);
+              }
+              tunerRafId = requestAnimationFrame(tunerLoop);
+            }
+            tunerRafId = requestAnimationFrame(tunerLoop);
+          })
+          .catch(function () {
+            showToast('Microphone permission denied or requires HTTPS');
+          });
+      }
+
+      document.getElementById('tunerStartBtn').addEventListener('click', startTuner);
+      document.getElementById('tunerStopBtn').addEventListener('click', function () {
+        stopTuner();
+        tunerNoteEl.textContent = '--';
+        tunerFreqEl.textContent = '0.0 Hz · 0 cents';
+        tunerNeedleEl.style.left = '50%';
+        showToast('Tuner stopped');
+      });
+
+      // Multilingual Help Guide (English / Tagalog / Bisaya)
+      var HELP_CONTENT = {
+        en: {
+          title: 'Help & Live Setup Guide',
+          sections: [
+            {
+              title: '1. Quick Start & Instruments',
+              body: 'Pick any song on the left sidebar (or search by title, artist, or key). Switch between <strong>Guitar, Piano, Ukulele, and Bass</strong> at the top of the chord strip. Tap any chord pill or chord above the lyrics to see its diagram. Use <strong>- / +</strong> on the bottom bar to transpose live.'
+            },
+            {
+              title: '2. Hands-Free Auto-Scroll & Auto-Next',
+              body: 'Press <strong>Auto-Scroll</strong> (or <code>Space</code>) and adjust the <strong>Speed</strong> slider so chords move smoothly while you play. When <strong>Auto-Next: ON</strong>, a 5-second countdown opens the next song automatically. Bluetooth page-turner pedals sending <code>Space</code>, <code>←</code>, <code>→</code>, <code>↑</code>, or <code>↓</code> work automatically.'
+            },
+            {
+              title: '3. Offline Songs, Updates & Backup',
+              body: 'Everything is saved locally so it works with zero internet. Click <strong>+ Add / Update</strong> to add songs, use <strong>Convert 2-Line Chords → [G]</strong> for copied sheets, import/export a <code>.json</code> backup, or deploy on Vercel PWA for automatic <code>songs.json</code> sync when online.'
+            },
+            {
+              title: '4. Live Stage & Live Streaming Setup',
+              body: '• <strong>Silent Live Mode by default:</strong> Speaker starts muted so zero clicks/strums leak into your PA or stream mic. <strong>Beat (BPM)</strong> pulses visually only.<br/>• Turn on <strong>Stage Mode (<code>F</code>)</strong>, <strong>Wake Lock</strong> (eye icon), and <strong>Do Not Disturb / Airplane Mode</strong> during gigs.<br/>• <strong>Live Streaming (TikTok / FB / YouTube Live):</strong> Use a second phone/tablet as a teleprompter, or add the Vercel URL as an <strong>OBS Studio Browser Source</strong>.<br/>• <strong>Important:</strong> Do NOT enable Mic Strum-Follow or Mic Tuner on the same phone running TikTok/FB Live (mobile OS only lets one app use the mic at a time).'
+            },
+            {
+              title: '5. Mic Strum-Follow & Guitar Tuner',
+              body: 'Both require <strong>HTTPS or localhost</strong>. In <strong>Mic Strum-Follow (<code>V</code>)</strong>, adjust the <strong>Sens</strong> slider for quiet vs noisy rooms; on a loud full-band stage, prefer fixed Auto-Scroll or a foot pedal. Open <strong>Tips → Tuner</strong> during quiet soundcheck to tune <code>E2–A2–D3–G3–B3–E4</code>.'
+            },
+            {
+              title: '6. Multi-Device Backup (Low-Battery Ready)',
+              body: 'Open the same Vercel link on a backup phone/tablet while online once so it caches offline—or import your exported <code>.json</code> songbook—so you can switch devices anytime without stopping the set.'
+            }
+          ]
+        },
+        tl: {
+          title: 'Gabay sa Paggamit at Live Setup',
+          sections: [
+            {
+              title: '1. Quick Start at Mga Instrumento',
+              body: 'Pumili ng kanta sa kaliwang listahan (o mag-search ng title, artist, o key). Puwedeng pumili sa <strong>Guitar, Piano, Ukulele, at Bass</strong> sa chord bar. I-tap ang kahit anong chord para makita ang diagram. Gamitin ang <strong>- / +</strong> sa baba para mag-transpose.'
+            },
+            {
+              title: '2. Hands-Free Auto-Scroll at Auto-Next',
+              body: 'Pindutin ang <strong>Auto-Scroll</strong> (o <code>Space</code>) at i-adjust ang <strong>Speed</strong> slider para tuloy-tuloy ang takbo ng chords habang tumutugtog. Kapag <strong>Auto-Next: ON</strong>, may 5-second countdown papunta sa susunod na kanta. Gumagana rin ang standard Bluetooth foot pedal (<code>Space</code>, <code>←</code>, <code>→</code>, <code>↑</code>, <code>↓</code>).'
+            },
+            {
+              title: '3. Offline Songs, Update at Backup',
+              body: 'Naka-save lahat sa device kaya gumagana kahit walang internet. Pindutin ang <strong>+ Add / Update</strong> para magdagdag ng kanta, gamitin ang <strong>Convert 2-Line Chords → [G]</strong> sa mga na-copy online, mag-import/export ng <code>.json</code> backup, o i-host sa Vercel PWA para mag-auto-sync ng <code>songs.json</code> kapag may net.'
+            },
+            {
+              title: '4. Live Stage at Live Streaming Setup',
+              body: '• <strong>Silent Live Mode by default:</strong> Naka-mute ang Speaker icon pagka-open para walang marinig na click o chord sound sa PA/stream mic. Visual dot lang ang <strong>Beat (BPM)</strong>.<br/>• I-on ang <strong>Stage Mode (<code>F</code>)</strong>, <strong>Wake Lock</strong> (eye icon), at <strong>Do Not Disturb / Airplane Mode</strong> sa gig.<br/>• <strong>Live Streaming (TikTok / FB / YouTube Live):</strong> Gamiting teleprompter ang pangalawang phone/tablet, o ilagay ang Vercel URL bilang <strong>OBS Studio Browser Source</strong>.<br/>• <strong>Mahalaga:</strong> Huwag sabay i-on ang Mic Strum-Follow o Mic Tuner sa iisang phone habang naka-TikTok/FB Live (isang app lang ang puwedeng gumamit ng mic).'
+            },
+            {
+              title: '5. Mic Strum-Follow at Guitar Tuner',
+              body: 'Pareho itong kailangan ng <strong>HTTPS o localhost</strong>. Sa <strong>Mic Strum-Follow (<code>V</code>)</strong>, i-adjust ang <strong>Sens</strong> slider base sa ingay ng kwarto; sa malakas na live band, mas safe ang fixed Auto-Scroll o foot pedal. Gamitin ang <strong>Tips → Tuner</strong> sa tahimik na soundcheck (<code>E2–E4</code>).'
+            },
+            {
+              title: '6. Backup na Device (Anti-Lowbat)',
+              body: 'Buksan ang parehong Vercel URL sa pangalawang phone/tablet habang may internet pa para ma-cache offline (o i-import ang exported <code>.json</code> file) para puwedeng lumipat agad kung ma-lowbat ang isa.'
+            }
+          ]
+        },
+        ceb: {
+          title: 'Giya sa Paggamit ug Live Setup',
+          sections: [
+            {
+              title: '1. Quick Start ug Mga Instrumento',
+              body: 'Pili og kanta sa wala nga listahan (o pangita pinaagi sa title, artist, o key). Puwede ka mopili sa <strong>Guitar, Piano, Ukulele, ug Bass</strong> sa chord bar. I-tap ang bisan unsang chord para makita ang diagram. Gamita ang <strong>- / +</strong> sa ubos para mag-transpose.'
+            },
+            {
+              title: '2. Hands-Free Auto-Scroll ug Auto-Next',
+              body: 'Pislita ang <strong>Auto-Scroll</strong> (o <code>Space</code>) ug i-adjust ang <strong>Speed</strong> slider para diretso ra ang pagdagan sa chords samtang nagtukar. Kung <strong>Auto-Next: ON</strong>, naay 5-second countdown paingon sa sunod nga kanta. Mosuporta sab kini sa standard Bluetooth foot pedal (<code>Space</code>, <code>←</code>, <code>→</code>, <code>↑</code>, <code>↓</code>).'
+            },
+            {
+              title: '3. Offline Songs, Update ug Backup',
+              body: 'Naka-save tanan sa imong device mao nga mo-andar bisan walay internet. I-click ang <strong>+ Add / Update</strong> para magdugang og kanta, gamita ang <strong>Convert 2-Line Chords → [G]</strong> kung mag-paste og chords gikan sa web, mag-import/export og <code>.json</code> backup, o i-deploy sa Vercel PWA para mag-auto-sync sa <code>songs.json</code> kung naay net.'
+            },
+            {
+              title: '4. Live Stage ug Live Streaming Setup',
+              body: '• <strong>Silent Live Mode by default:</strong> Naka-mute daan ang Speaker icon para walay madungog nga click o chord sound sa PA/stream mic. Visual dot ra ang <strong>Beat (BPM)</strong>.<br/>• I-on ang <strong>Stage Mode (<code>F</code>)</strong>, <strong>Wake Lock</strong> (eye icon), ug <strong>Do Not Disturb / Airplane Mode</strong> kung naay gig.<br/>• <strong>Live Streaming (TikTok / FB / YouTube Live):</strong> Gamita ang ikaduhang phone/tablet nga teleprompter, o ibutang ang Vercel URL isip <strong>OBS Studio Browser Source</strong>.<br/>• <strong>Importante:</strong> Ayaw dungan og i-on ang Mic Strum-Follow o Mic Tuner sa samang phone samtang naka-TikTok/FB Live (usa ra ka app ang puwede mogamit sa mic).'
+            },
+            {
+              title: '5. Mic Strum-Follow ug Guitar Tuner',
+              body: 'Kinahanglan kini og <strong>HTTPS o localhost</strong>. Sa <strong>Mic Strum-Follow (<code>V</code>)</strong>, i-adjust ang <strong>Sens</strong> slider base sa kabanha sa palibot; sa kusog nga live band, mas luwas ang fixed Auto-Scroll o foot pedal. Gamita ang <strong>Tips → Tuner</strong> sa hilom nga soundcheck (<code>E2–E4</code>).'
+            },
+            {
+              title: '6. Backup nga Device (Anti-Lowbat)',
+              body: 'Ablihi ang parehong Vercel link sa laing phone/tablet samtang naa pay internet para ma-cache offline (o i-import ang exported <code>.json</code> file) para makabalhin dayon kung ma-lowbat ang usa.'
+            }
+          ]
+        }
+      };
+
+      var helpModalBackdrop = document.getElementById('helpModalBackdrop');
+      var helpModalTitle = document.getElementById('helpModalTitle');
+      var helpContentArea = document.getElementById('helpContentArea');
+
+      function renderHelpGuide(lang) {
+        helpLang = (lang === 'tl' || lang === 'ceb') ? lang : 'en';
+        var pack = HELP_CONTENT[helpLang];
+        helpModalTitle.textContent = pack.title;
+        document.querySelectorAll('#helpLangTabs .tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.lang === helpLang);
+        });
+        helpContentArea.innerHTML = pack.sections.map(function (sec) {
+          return '<div class="tip-card">' +
+            '<div class="tip-card-title">' + sec.title + '</div>' +
+            '<div class="tip-desc">' + sec.body + '</div>' +
+          '</div>';
+        }).join('');
+        savePrefs();
+      }
+
+      document.getElementById('openHelpBtn').addEventListener('click', function () {
+        renderHelpGuide(helpLang);
+        helpModalBackdrop.classList.add('open');
+      });
+
+      document.getElementById('closeHelpModalBtn').addEventListener('click', function () {
+        helpModalBackdrop.classList.remove('open');
+      });
+
+      helpModalBackdrop.addEventListener('click', function (e) {
+        if (e.target === helpModalBackdrop) helpModalBackdrop.classList.remove('open');
+      });
+
+      document.getElementById('helpLangTabs').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-lang]');
+        if (btn) renderHelpGuide(btn.dataset.lang);
+      });
+
+      // Init
+      loadState();
+      updateSoundBtnUI();
+      autoNextState.textContent = autoNextEnabled ? 'ON' : 'OFF';
+      autoNextToggleBtn.classList.toggle('active', autoNextEnabled);
+      speedSlider.value = String(autoScrollSpeed);
+      speedReadout.textContent = autoScrollSpeed + 'px';
+      renderFilters();
+      renderSongList();
+      renderSongSheet();
+
+      // PWA Online-to-Offline Sync (auto-runs when deployed on HTTPS/Vercel)
+      async function syncRemoteSongs(silent) {
+        if (!navigator.onLine) {
+          if (!silent) showToast('Offline — using saved local songs');
+          return;
+        }
+        try {
+          var res = await fetch('./songs.json', { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var remote = await res.json();
+          if (!Array.isArray(remote) || !remote.length) return;
+          var added = 0, updated = 0;
+          remote.forEach(function (imp) {
+            if (!imp || !imp.title || !imp.body) return;
+            var idx = songs.findIndex(function (s) { return s.id === imp.id; });
+            if (idx !== -1) {
+              var keepFav = Boolean(songs[idx].favorite);
+              var merged = Object.assign({}, imp, { favorite: keepFav });
+              if (JSON.stringify(songs[idx]) !== JSON.stringify(merged)) {
+                songs[idx] = merged;
+                updated++;
+              }
+            } else {
+              songs.unshift(imp);
+              added++;
+            }
+          });
+          if (added || updated) {
+            saveSongs(true);
+            renderSongList();
+            renderSongSheet();
+            showToast('Synced: +' + added + ' new, ' + updated + ' updated');
+          } else if (!silent) {
+            showToast('Songs already up to date');
+          }
+        } catch (err) {
+          if (!silent) showToast('Offline mode active');
+        }
+      }
+
+      var syncBtn = document.getElementById('syncOnlineBtn');
+      if (syncBtn) syncBtn.addEventListener('click', function () { syncRemoteSongs(false); });
+      window.addEventListener('online', function () { syncRemoteSongs(true); });
+      if (location.protocol === 'https:' || location.hostname === 'localhost') {
+        syncRemoteSongs(true);
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
