@@ -2882,7 +2882,14 @@
         var list = getFilteredSongs();
         songCountText.textContent = list.length + (list.length === 1 ? ' song' : ' songs');
         if (!list.length) {
-          songList.innerHTML = '<div class="empty-state">No songs match.<br/>Try another filter or click <strong>+ Add / Update</strong>.</div>';
+          var qClean = searchQuery.trim();
+          var webBtnHtml = '';
+          if (qClean) {
+            var qUrl = 'https://www.google.com/search?q=' + encodeURIComponent(qClean + ' guitar chords');
+            webBtnHtml = '<div style="margin-top:12px;"><a href="' + qUrl + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;background:var(--accent);color:#111418;font-size:12px;font-weight:700;text-decoration:none;">Search "' + escapeHtml(qClean) + '" on Web ↗</a></div>' +
+              '<div style="font-size:11px;margin-top:8px;opacity:0.8;">Opens in a new tab. Does not scrape or auto-save copyrighted songs.</div>';
+          }
+          songList.innerHTML = '<div class="empty-state">No songs match in your library.<br/>Try <strong>All</strong> filter or click <strong>+ Add / Update</strong>.' + webBtnHtml + '</div>';
           return;
         }
         songList.innerHTML = list.map(function (s) {
