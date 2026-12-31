@@ -1,0 +1,11 @@
+{
+  "name": "chordstand-cf-worker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init:local": "wrangler d1 execute chordstand-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute chordstand-db --remote --file=./schema.sql"
+  }
+}
