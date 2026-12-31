@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bahay-kubo",
+    "title": "Bahay Kubo",
+    "artist": "Traditional Filipino Folk",
+    "key": "G",
+    "category": "Folk",
+    "bpm": 112,
+    "capo": 0,
+    "scrollSpeed": 24,
+    "favorite": true,
+    "body": "{Intro}\n[G]  [C]  [D7]  [G]\n\n{Verse 1}\n[G]Bahay kubo, kahit [C]munti\nAng ha[D7]laman doon ay sari-[G]sari\nSingkamas at [C]talong, sigarilyas at ma[D7]ni\nSitaw, bataw, pa[G]tani.\n\n{Verse 2}\n[G]Kundol, patola, [C]upo't kalabasa\nAt saka mayro'n pang [D7]labanos, musta[G]sa\nSibuyas, ka[C]matis, bawang at lu[D7]ya\nSa paligid-ligid ay puno ng li[G]nga.\n\n{Outro}\n[G]  [C]  [D7]  [G]"
+  },
+  {
+    "id": "amazing-grace",
+    "title": "Amazing Grace",
+    "artist": "Public Domain Hymn (John Newton)",
+    "key": "G",
+    "category": "Ballad",
+    "bpm": 78,
+    "capo": 0,
+    "scrollSpeed": 20,
+    "favorite": true,
+    "body": "{Verse 1}\nA[G]mazing grace, how [C]sweet the [G]sound\nThat saved a wretch like [D7]me\nI [G]once was lost, but [C]now am [G]found\nWas [Em]blind, but [D]now I [G]see.\n\n{Verse 2}\n'Twas [G]grace that taught my [C]heart to [G]fear\nAnd grace my fears re[D7]lieved\nHow [G]precious did that [C]grace ap[G]pear\nThe [Em]hour I [D]first be[G]lieved.\n\n{Verse 3}\nThrough [G]many dangers, [C]toils and [G]snares\nI have already [D7]come\n'Tis [G]grace has brought me [C]safe thus [G]far\nAnd [Em]grace will [D]lead me [G]home."
+  }
+]
