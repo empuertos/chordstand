@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://chordstand-api.22afed28-f0b2-46d0-8804-c90e25c90bd4.workers.dev/api/:path*"
+    }
+  ]
+}
